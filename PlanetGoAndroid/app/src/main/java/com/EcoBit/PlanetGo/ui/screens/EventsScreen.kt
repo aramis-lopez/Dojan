@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.WorkspacePremium
@@ -88,6 +89,19 @@ fun EventsScreen(vm: AppViewModel, nav: NavController) {
 
     Column(Modifier.fillMaxSize().background(PG.Background).statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
         Text("Eventos", style = PGType.Title.copy(fontSize = 30.sp), modifier = Modifier.padding(top = 16.dp, bottom = 12.dp))
+        PGCard(Modifier.fillMaxWidth().padding(bottom = 14.dp), color = PG.WaterLight, onClick = { nav.navigate("mapa") }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconBubble(Icons.Rounded.Public, PG.WaterDark, Color.White, 48.dp, 28.dp)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Mapa ambiental de México", style = PGType.Subheading)
+                    Text(
+                        if (kid) "Mira qué tan limpio está el aire en cada estado" else "Temperatura y calidad del aire por estado, en 3D",
+                        style = PGType.Caption,
+                    )
+                }
+            }
+        }
         if (upcoming.isEmpty()) Text("Pronto habrá nuevos eventos cerca de ti 🌱", style = PGType.Body.copy(color = PG.InkSoft))
         upcoming.forEach { e ->
             val date = runCatching { LocalDate.parse(e.date) }.getOrNull()

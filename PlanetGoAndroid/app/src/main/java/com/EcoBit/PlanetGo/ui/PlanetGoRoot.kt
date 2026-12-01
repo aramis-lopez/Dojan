@@ -35,6 +35,7 @@ import com.EcoBit.PlanetGo.AppViewModel
 import com.EcoBit.PlanetGo.data.AuthState
 import com.EcoBit.PlanetGo.ui.components.BottomBar
 import com.EcoBit.PlanetGo.ui.components.Tab
+import com.EcoBit.PlanetGo.ui.map.Mexico3DMapScreen
 import com.EcoBit.PlanetGo.ui.mascot.Brote
 import com.EcoBit.PlanetGo.ui.mascot.BroteMood
 import com.EcoBit.PlanetGo.ui.screens.AccountScreen
@@ -160,5 +161,9 @@ private fun MainNav(vm: AppViewModel, onSwitchProfile: () -> Unit) {
         composable("premium") { PremiumScreen(vm, nav) }
         composable("week") { WeekScreen(vm, nav) }
         composable("coupon") { CouponScreen(vm, nav) }
+        composable("mapa") {
+            val profile by vm.profile.collectAsStateWithLifecycle()
+            Mexico3DMapScreen(onBack = { nav.popBackStack() }, kid = profile?.isKid == true)
+        }
     }
 }
