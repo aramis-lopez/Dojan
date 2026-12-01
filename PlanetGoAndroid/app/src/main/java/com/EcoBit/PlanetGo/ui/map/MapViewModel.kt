@@ -17,13 +17,16 @@ import kotlinx.coroutines.launch
 data class MapUiState(
     val loading: Boolean = true,
     val states: List<StateEnvironmentalData> = emptyList(),
-    val metric: MapMetric = MapMetric.REGIONS,
+    val metric: MapMetric = MapMetric.WARMING,
     val selectedId: String? = null,
     val query: String = "",
     val updatedAt: Long = 0L,
     val error: String? = null,
 ) {
     val selected: StateEnvironmentalData? get() = states.firstOrNull { it.id == selectedId }
+
+    /** Promedio nacional de CO₂ por persona (para comparar cada estado). */
+    val nationalCo2: Double get() = if (states.isEmpty()) 0.0 else states.sumOf { it.co2PerCapitaT } / states.size
 
     /** Estados que coinciden con lo escrito en el buscador (por estado o capital). */
     val suggestions: List<StateEnvironmentalData>

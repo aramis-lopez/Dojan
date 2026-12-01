@@ -78,6 +78,8 @@ fun MexicoMap3D(
 
     val controller = remember(engine) { MexicoSceneController(context, engine, materialLoader) }
     val childNodes = rememberNodes { addAll(controller.nodes) }
+    // Compose libera en orden inverso: este efecto corre antes que el del MaterialLoader.
+    DisposableEffect(controller) { onDispose { controller.destroyDetachedNodes() } }
 
     // Colores fieles (sin el tono "película"), sombras suaves, oclusión ambiental y bordes nítidos.
     remember(view) {
@@ -294,6 +296,8 @@ private class MexicoSceneController(
     private val pickHandler = Handler(Looper.getMainLooper())
     private val projection: MapProjection
     private val pin = Node(engine)
+    /** Hijos del pin: Node.destroy() de SceneView no destruye hijos, así que se destruyen a mano. */
+    private val pinParts = mutableListOf<Node>()
     private val pinX: Float
     private val pinZ: Float
     val rig: CameraRig
@@ -355,14 +359,23 @@ private class MexicoSceneController(
         pinX = p.x(home?.longitude ?: 0.0)
         pinZ = p.z(home?.latitude ?: 0.0)
         val gold = materialLoader.createColorInstance(color = Color(0xFFF2B630), metallic = 0.2f, roughness = 0.35f, reflectance = 0.5f)
-        CylinderNode(engine, radius = 0.018f, height = PIN_HEIGHT, center = Position(0f, PIN_HEIGHT / 2f, 0f), materialInstance = gold)
+        pinParts += CylinderNode(engine, radius = 0.018f, height = PIN_HEIGHT, center = Position(0f, PIN_HEIGHT / 2f, 0f), materialInstance = gold)
             .apply { isShadowCaster = true; parent = pin }
-        SphereNode(engine, radius = 0.09f, center = Position(0f, PIN_HEIGHT, 0f), materialInstance = gold)
+        pinParts += SphereNode(engine, radius = 0.09f, center = Position(0f, PIN_HEIGHT, 0f), materialInstance = gold)
             .apply { isShadowCaster = true; parent = pin }
         nodes += pin
 
         // La cámara encuadra el territorio continental: Isla Guadalupe (−118.3°) correría el centro al oeste.
         rig = CameraRig(maxOf(p.minX, p.x(MAINLAND_WEST_LON)), p.maxX, p.minZ, p.maxZ)
+    }
+
+    /**
+     * Debe correr antes de que el MaterialLoader destruya los materiales: si un renderable
+     * sigue usando uno, Filament aborta la app.
+     */
+    fun destroyDetachedNodes() {
+        pinParts.forEach { runCatching { it.destroy() } }
+        pinParts.clear()
     }
 
     private fun colorMaterial() = materialLoader.createColorInstance(
@@ -380,8 +393,8 @@ private class MexicoSceneController(
         visuals.forEach { (id, v) ->
             val d = byId[id]
             val isSelected = id == selected
-            val level = HeatScale.height(id, d, metric) + if (isSelected) SELECTED_EXTRA else 0f
-            val color = HeatScale.color(id, d, metric) ?: Color(0xFFCFD6DD)
+            val level = ClimateScale.height(d, metric) + if (isSelected) SELECTED_EXTRA else 0f
+            val color = ClimateScale.color(d, metric) ?: Color(0xFFCFD6DD)
             if (level != v.levelGoal || color != v.colorGoal || isSelected != v.patterned) {
                 v.levelGoal = level; v.colorGoal = color; v.patterned = isSelected; v.settled = false
             }

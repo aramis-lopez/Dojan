@@ -94,9 +94,10 @@ fun EventsScreen(vm: AppViewModel, nav: NavController) {
                 IconBubble(Icons.Rounded.Public, PG.WaterDark, Color.White, 48.dp, 28.dp)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Mapa ambiental de México", style = PGType.Subheading)
+                    Text("Mapa del clima en México", style = PGType.Subheading)
                     Text(
-                        if (kid) "Mira qué tan limpio está el aire en cada estado" else "Temperatura y calidad del aire por estado, en 3D",
+                        if (kid) "Descubre cómo cambia el clima en cada estado y cómo ayudar"
+                        else "Calentamiento, emisiones y riesgos por estado, y qué hacer en casa",
                         style = PGType.Caption,
                     )
                 }

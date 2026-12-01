@@ -64,11 +64,56 @@ class MockEnvironmentalRepository(
         "Zacatecas" to Reading(11.0, 9.0, 31, 48, 13.6, 39.0, 59.0, Pollutant.PM25),
     )
 
+    /**
+     * Indicadores climáticos de ejemplo (no oficiales): anomalía de temperatura (°C),
+     * t CO₂e por habitante al año, fuente principal, riesgo principal y su nivel (1–4).
+     * Para datos reales: anomalías de Open-Meteo (ERA5), emisiones del INECC y riesgos de CONAGUA/CENAPRED.
+     */
+    private data class Climate(
+        val anomaly: Double, val co2: Double, val source: EmissionSource, val risk: ClimateRisk, val level: Int,
+    )
+
+    private val climate: Map<String, Climate> = mapOf(
+        "Aguascalientes" to Climate(1.3, 3.1, EmissionSource.TRANSPORTE, ClimateRisk.SEQUIA, 3),
+        "Baja_California" to Climate(1.1, 4.6, EmissionSource.TRANSPORTE, ClimateRisk.SEQUIA, 3),
+        "Baja_California_Sur" to Climate(0.9, 4.2, EmissionSource.ELECTRICIDAD, ClimateRisk.HURACANES, 3),
+        "Campeche" to Climate(1.0, 9.4, EmissionSource.PETROLEO, ClimateRisk.CALOR, 3),
+        "Coahuila" to Climate(1.6, 8.1, EmissionSource.INDUSTRIA, ClimateRisk.SEQUIA, 4),
+        "Colima" to Climate(0.8, 6.3, EmissionSource.ELECTRICIDAD, ClimateRisk.HURACANES, 2),
+        "Chiapas" to Climate(0.8, 1.5, EmissionSource.CAMPO, ClimateRisk.INUNDACION, 3),
+        "Chihuahua" to Climate(1.7, 4.9, EmissionSource.TRANSPORTE, ClimateRisk.SEQUIA, 4),
+        "CDMX" to Climate(1.5, 2.9, EmissionSource.TRANSPORTE, ClimateRisk.CALOR, 2),
+        "Durango" to Climate(1.5, 3.4, EmissionSource.CAMPO, ClimateRisk.SEQUIA, 4),
+        "Guanajuato" to Climate(1.4, 3.7, EmissionSource.INDUSTRIA, ClimateRisk.SEQUIA, 3),
+        "Guerrero" to Climate(0.9, 1.6, EmissionSource.CAMPO, ClimateRisk.HURACANES, 4),
+        "Hidalgo" to Climate(1.4, 6.9, EmissionSource.INDUSTRIA, ClimateRisk.SEQUIA, 3),
+        "Jalisco" to Climate(1.2, 3.6, EmissionSource.TRANSPORTE, ClimateRisk.INCENDIOS, 3),
+        "Estado_de_Mexico" to Climate(1.4, 2.3, EmissionSource.TRANSPORTE, ClimateRisk.INCENDIOS, 2),
+        "Michoacan" to Climate(1.1, 2.4, EmissionSource.CAMPO, ClimateRisk.INCENDIOS, 3),
+        "Morelos" to Climate(1.2, 2.1, EmissionSource.TRANSPORTE, ClimateRisk.CALOR, 2),
+        "Nayarit" to Climate(0.9, 2.0, EmissionSource.CAMPO, ClimateRisk.HURACANES, 2),
+        "Nuevo_Leon" to Climate(1.6, 7.4, EmissionSource.INDUSTRIA, ClimateRisk.CALOR, 3),
+        "Oaxaca" to Climate(0.9, 1.8, EmissionSource.CAMPO, ClimateRisk.INCENDIOS, 3),
+        "Puebla" to Climate(1.2, 2.6, EmissionSource.INDUSTRIA, ClimateRisk.SEQUIA, 2),
+        "Queretaro" to Climate(1.4, 4.1, EmissionSource.INDUSTRIA, ClimateRisk.SEQUIA, 3),
+        "Quintana_Roo" to Climate(0.9, 3.3, EmissionSource.TRANSPORTE, ClimateRisk.HURACANES, 4),
+        "San_Luis_Potosi" to Climate(1.5, 4.4, EmissionSource.INDUSTRIA, ClimateRisk.CALOR, 3),
+        "Sinaloa" to Climate(1.1, 3.5, EmissionSource.CAMPO, ClimateRisk.SEQUIA, 3),
+        "Sonora" to Climate(1.6, 5.4, EmissionSource.INDUSTRIA, ClimateRisk.CALOR, 4),
+        "Tabasco" to Climate(1.0, 6.6, EmissionSource.PETROLEO, ClimateRisk.INUNDACION, 4),
+        "Tamaulipas" to Climate(1.3, 6.1, EmissionSource.PETROLEO, ClimateRisk.SEQUIA, 3),
+        "Tlaxcala" to Climate(1.2, 2.2, EmissionSource.INDUSTRIA, ClimateRisk.SEQUIA, 2),
+        "Veracruz" to Climate(1.0, 5.1, EmissionSource.PETROLEO, ClimateRisk.INUNDACION, 3),
+        "Yucatan" to Climate(1.1, 2.8, EmissionSource.ELECTRICIDAD, ClimateRisk.CALOR, 4),
+        "Zacatecas" to Climate(1.5, 2.9, EmissionSource.CAMPO, ClimateRisk.SEQUIA, 4),
+    )
+
     override suspend fun fetchAll(): List<StateEnvironmentalData> {
         delay(simulatedLatencyMs)
         val now = System.currentTimeMillis()
         return MexicoStates.all.map { s ->
             val r = base.getValue(s.id)
+            val c = climate.getValue(s.id)
             val dT = random.nextDouble(-0.8, 0.8)
             val aqi = (r.aqi + random.nextInt(-5, 6)).coerceIn(0, 500)
             val factor = aqi / r.aqi.toDouble()
@@ -82,6 +127,11 @@ class MockEnvironmentalRepository(
                 pm10 = (r.pm10 * factor).round1(),
                 o3 = (r.o3 * factor).round1(),
                 mainPollutant = r.main,
+                tempAnomalyC = c.anomaly,
+                co2PerCapitaT = c.co2,
+                mainEmissionSource = c.source,
+                mainRisk = c.risk,
+                riskLevel = c.level,
                 updatedAt = now,
             )
         }
