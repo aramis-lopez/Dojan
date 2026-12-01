@@ -84,6 +84,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var lastScan: ScanResult? = null
     var openedCoupon: RedeemedCoupon? = null
 
+    /** La voz de Brote (lee tarjetas y mensajes). */
+    val voice = com.EcoBit.PlanetGo.ai.BroteVoice(app)
+    val speaking = voice.speaking
+    val voiceActive = voice.active
+    val voiceWord = voice.word
+
+    /** Brote dice [text] en voz alta (más lento para peques). */
+    fun say(text: String) = voice.speak(text, kid = profile.value?.isKid == true)
+    fun stopVoice() = voice.stop()
+    private val spokenOnce = mutableSetOf<String>()
+    /** Habla solo la primera vez por sesión (por ejemplo, el saludo de la misión del día). */
+    fun sayOnce(key: String, text: String) { if (spokenOnce.add(key)) say(text) }
+    fun muteVoiceToday() = voice.muteToday()
+    fun setVoiceEnabled(on: Boolean) = voice.setEnabled(on)
+
     private val classifierDelegate = lazy { WasteClassifier(app) }
     private val classifier by classifierDelegate
 
@@ -109,10 +124,24 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     data class NewKid(val name: String, val age: Int)
 
+    /** Avatar para quien termina el registro de adulto: el del tema con el que empieza su plan. */
+    fun parentAvatarFor(quiz: Map<String, String>): String =
+        content.pickAvatar(com.EcoBit.PlanetGo.data.Footprint.topicPriority(quiz, content.factors).firstOrNull() ?: "energia", kid = false)
+
+    /** Avatar para un peque al terminar su juego de bienvenida: el de su tema favorito, sin repetir el de otro integrante. */
+    fun kidAvatarFor(profileId: String, favoriteTopic: String): String {
+        val f = family.value
+        f?.profile(profileId)?.avatar?.takeIf { it.isNotBlank() }?.let { return it }
+        val taken = f?.profiles?.filter { it.id != profileId }?.map { it.avatar }.orEmpty()
+        return content.pickAvatar(favoriteTopic, kid = true, taken)
+    }
+
+    fun setAvatar(profileId: String, avatar: String) = repo.updateProfile(profileId) { it.copy(avatar = avatar) }
+
     fun createFamily(parentName: String, kids: List<NewKid>, quiz: Map<String, String>) {
         val uid = (authState.value as? AuthState.SignedIn)?.uid ?: return
         val now = System.currentTimeMillis()
-        val parent = Profile(name = parentName.trim().ifBlank { "Yo" }, role = Profile.ROLE_PARENT, colorIndex = 0, quizDone = true, createdAt = now)
+        val parent = Profile(name = parentName.trim().ifBlank { "Yo" }, role = Profile.ROLE_PARENT, colorIndex = 0, quizDone = true, createdAt = now, avatar = parentAvatarFor(quiz))
         val kidProfiles = kids.filter { it.name.isNotBlank() }.mapIndexed { i, k ->
             Profile(name = k.name.trim(), role = Profile.ROLE_KID, colorIndex = i + 1, age = k.age, createdAt = now + i + 1)
         }
@@ -138,8 +167,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         f.copy(profiles = f.profiles.filter { it.id != id }, approvals = f.approvals.filter { it.profileId != id })
     }
 
-    fun completeKidQuiz(profileId: String, answers: Map<String, String>) = repo.updateProfile(profileId) {
-        it.copy(quizDone = true, favoriteTopic = answers["k3"] ?: "energia", stars = it.stars + 10, xp = it.xp + 10)
+    fun completeKidQuiz(profileId: String, answers: Map<String, String>) {
+        val fav = answers["k3"] ?: "energia"
+        val avatar = kidAvatarFor(profileId, fav)
+        repo.updateProfile(profileId) {
+            it.copy(quizDone = true, favoriteTopic = fav, stars = it.stars + 10, xp = it.xp + 10, avatar = avatar)
+        }
     }
 
     // endregion
@@ -272,6 +305,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val hello = if (p?.isKid == true) "¡Hola, ${p.name}! 🌳 Soy Brote. Pregúntame lo que quieras sobre cuidar el planeta."
         else "¡Hola${p?.name?.let { ", $it" } ?: ""}! Soy Brote 🌳. Puedo darte ideas para reusar tus residuos, decirte dónde llevarlos o ayudarte a ahorrar."
         _chat.value = listOf(ChatMessage(false, hello))
+        say(hello)
     }
 
     fun send(text: String) {
@@ -283,6 +317,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val reply = BroteAI.reply(broteContext(), history.drop(1), msg)
             _chat.value = _chat.value + ChatMessage(false, reply)
+            say(reply)
             _typing.value = false
         }
     }
@@ -381,6 +416,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     override fun onCleared() {
         if (classifierDelegate.isInitialized()) runCatching { classifier.close() }
+        voice.shutdown()
         super.onCleared()
     }
 }

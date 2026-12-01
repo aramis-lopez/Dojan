@@ -54,12 +54,11 @@ struct EventsScreen: View {
                     }
                     if !kid {
                         SectionTitle(text: "Cupones") { Pill(text: "Premium", color: PG.ink, bg: PG.sun, icon: "crown.fill") }
-                        Text(f.premium ? "Tu familia tiene \(f.familyStars) ⭐ para canjear" : "Hazte Premium y canjea las estrellas de tu familia").pgCaption()
+                        Text(f.premium ? "Incluidos en tu plan: activa cualquiera, uno de cada tipo a la vez" : "Incluidos con Premium: descuentos en comercios aliados").pgCaption()
                         LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                             ForEach(model.content.coupons) { c in
                                 Button {
                                     if !f.premium { model.path.append(.premium) }
-                                    else if f.familyStars < c.cost { model.show("Te faltan \(c.cost - f.familyStars) ⭐. ¡Sigue aprendiendo!") }
                                     else { redeem = c }
                                 } label: {
                                     VStack(alignment: .leading, spacing: 10) {
@@ -69,7 +68,7 @@ struct EventsScreen: View {
                                             Spacer()
                                             if !f.premium { Image(systemName: "lock.fill").font(.system(size: 13)).foregroundStyle(PG.sunDark) }
                                         }
-                                        Pill(text: "\(c.cost) pts", color: PG.sunDark, bg: .white, icon: "star.fill")
+                                        Pill(text: f.premium ? "Incluido" : "Premium", color: PG.sunDark, bg: .white, icon: "star.fill")
                                     }
                                     .padding(16).background(RoundedRectangle(cornerRadius: 20).fill(PG.sunLight))
                                 }
@@ -99,10 +98,10 @@ struct EventsScreen: View {
             }
             .background(PG.background)
             .sheet(item: $open) { e in EventDetail(event: e, going: f.rsvp.contains(e.id)) }
-            .alert("Canjear cupón", isPresented: Binding(get: { redeem != nil }, set: { if !$0 { redeem = nil } }), presenting: redeem) { c in
-                Button("Canjear") { if model.redeem(c) != nil { model.path.append(.coupon) } }
+            .alert("Activar cupón", isPresented: Binding(get: { redeem != nil }, set: { if !$0 { redeem = nil } }), presenting: redeem) { c in
+                Button("Activar") { if model.redeem(c) != nil { model.path.append(.coupon) } }
                 Button("Cancelar", role: .cancel) {}
-            } message: { c in Text("Usarás \(c.cost) ⭐ de tu familia para \(c.longTitle.lowercased()). Muestra el QR en \(c.partner.lowercased()).") }
+            } message: { c in Text("\(c.longTitle) está incluido en tu plan Premium. Muestra el QR en \(c.partner.lowercased()) antes de que venza.") }
         }
     }
 }
@@ -196,10 +195,11 @@ struct AccountScreen: View {
 private struct KidAccount: View {
     @Environment(AppModel.self) private var model
     let p: Profile
+    @State private var picking = false
     var body: some View {
         ScrollView {
             VStack(spacing: 10) {
-                Avatar(name: p.name, colorIndex: p.colorIndex, size: 96).padding(.top, 16)
+                EditableAvatar(name: p.name, colorIndex: p.colorIndex, avatar: p.avatar, size: 96) { picking = true }.padding(.top, 16)
                 Text(p.name).pgTitle(26)
                 Text("Guardián del Planeta").pgCaption()
                 HStack(spacing: 10) {
@@ -215,6 +215,7 @@ private struct KidAccount: View {
             .padding(20)
         }
         .background(PG.airLight)
+        .sheet(isPresented: $picking) { AvatarPickerSheet(title: "Elige tu compañero", current: p.avatar) { model.setAvatar(p.id, $0) } }
     }
 }
 
@@ -248,7 +249,7 @@ private struct ParentAccount: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Button { editingSelf = true } label: {
                         HStack(spacing: 14) {
-                            Avatar(name: p.name, colorIndex: p.colorIndex, size: 64)
+                            Avatar(name: p.name, colorIndex: p.colorIndex, size: 64, avatar: p.avatar)
                             VStack(alignment: .leading) { Text(p.name).pgTitle(26); Text("Administra la familia · \(email)").pgCaption().lineLimit(1) }
                         }
                     }
@@ -256,7 +257,7 @@ private struct ParentAccount: View {
                     // Misiones de peques por aprobar
                     ForEach(f.approvals) { a in
                         HStack(spacing: 10) {
-                            Avatar(name: a.profileName, colorIndex: f.profile(a.profileId)?.colorIndex ?? 1, size: 34)
+                            Avatar(name: a.profileName, colorIndex: f.profile(a.profileId)?.colorIndex ?? 1, size: 34, avatar: f.profile(a.profileId)?.avatar ?? "")
                             VStack(alignment: .leading) { Text(a.text).pgBold(14); Text("+\(a.xp) ⭐ si lo confirmas").pgCaption() }
                             Spacer()
                             Button { model.resolveApproval(a, accept: false) } label: { Image(systemName: "xmark").foregroundStyle(PG.coral).frame(width: 38, height: 38).background(Circle().fill(.white)) }
@@ -272,7 +273,7 @@ private struct ParentAccount: View {
                         HStack(spacing: 16) {
                             ForEach(f.kids) { k in
                                 Button { editing = k } label: {
-                                    VStack(spacing: 2) { Avatar(name: k.name, colorIndex: k.colorIndex, size: 56); Text(k.name).pgCaption(13, color: PG.ink); Text("\(k.stars) ⭐").pgCaption(11) }
+                                    VStack(spacing: 2) { Avatar(name: k.name, colorIndex: k.colorIndex, size: 56, avatar: k.avatar); Text(k.name).pgCaption(13, color: PG.ink).multilineTextAlignment(.center).lineLimit(2).frame(maxWidth: 90); Text("\(k.stars) ⭐").pgCaption(11) }
                                 }
                             }
                             Button { adding = true } label: {
@@ -281,6 +282,10 @@ private struct ParentAccount: View {
                         }
                     }
                     VStack(spacing: 0) {
+                        SettingRow(symbol: "speaker.wave.2", text: !model.voice.active && model.voice.mutedToday ? "Voz de Brote · silenciada hoy" : "Voz de Brote") {
+                            Toggle("", isOn: Binding(get: { model.voice.active }, set: { model.voice.setEnabled($0) })).labelsHidden().tint(PG.leaf)
+                        }
+                        Divider().overlay(PG.line)
                         SettingRow(symbol: "bubble.left", text: "Amigo Brote para peques") {
                             Toggle("", isOn: Binding(get: { f.kidsChatEnabled }, set: { model.setKidsChat($0) })).labelsHidden().tint(PG.leaf)
                         }
@@ -308,9 +313,17 @@ private struct ParentAccount: View {
                 .padding(.horizontal, 20)
             }
             .background(PG.background)
-            .sheet(isPresented: $adding) { KidSheet { n, a in model.addKid(n, age: a) } }
-            .sheet(item: $editing) { k in KidSheet(title: "Editar a \(k.name)", initialName: k.name, askAge: false, onDelete: { model.removeKid(k.id) }) { n, _ in model.renameProfile(k.id, n) } }
-            .sheet(isPresented: $editingSelf) { KidSheet(title: "Tu nombre", initialName: p.name, askAge: false) { n, _ in model.renameProfile(p.id, n) } }
+            .sheet(isPresented: $adding) { KidSheet { n, a, _ in model.addKid(n, age: a) } }
+            .sheet(item: $editing) { k in
+                KidSheet(title: "Editar a \(k.name)", initialName: k.name, askAge: false, onDelete: { model.removeKid(k.id) }, initialAvatar: k.avatar) { n, _, av in
+                    model.renameProfile(k.id, n); if !av.isEmpty { model.setAvatar(k.id, av) }
+                }
+            }
+            .sheet(isPresented: $editingSelf) {
+                KidSheet(title: "Tu perfil", initialName: p.name, askAge: false, initialAvatar: p.avatar) { n, _, av in
+                    model.renameProfile(p.id, n); if !av.isEmpty { model.setAvatar(p.id, av) }
+                }
+            }
             .sheet(isPresented: $settingPin) {
                 PinPad(title: "Nuevo PIN", subtitle: "Los peques lo necesitarán para entrar a tu perfil") { pin in model.setPin(pin); model.show("PIN guardado 🔒"); return true }
             }

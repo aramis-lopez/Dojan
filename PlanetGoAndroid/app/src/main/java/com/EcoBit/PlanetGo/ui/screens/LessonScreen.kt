@@ -151,6 +151,14 @@ private fun LessonPlayer(vm: AppViewModel, nav: NavController, lesson: Lesson, n
     var askExit by remember { mutableStateOf(false) }
 
     BackHandler { askExit = true }
+    val say = com.EcoBit.PlanetGo.ui.components.LocalSay.current
+    var feedbackTitle by remember { mutableStateOf("") }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { vm.stopVoice() } }
+    // Brote lee cada tarjeta (y su mensaje de ánimo si aparece)
+    LaunchedEffect(index) { say(listOfNotNull(coach, speechFor(exercises[index], kid)).joinToString(". ")) }
+    LaunchedEffect(checked) {
+        if (checked) say(feedbackTitle + ". " + (if (correct) exercises[index].explain else correctAnswerText(exercises[index]) + exercises[index].explain))
+    }
     LaunchedEffect(coach) { if (coach != null) { delay(2300); coach = null } }
     LaunchedEffect(Unit) { if (lesson.personalized) coach = if (kid) "¡Hice esta práctica para ti! ✨" else "Armé esta práctica con tu rutina ✨" }
 
@@ -158,6 +166,7 @@ private fun LessonPlayer(vm: AppViewModel, nav: NavController, lesson: Lesson, n
 
     fun check(isCorrect: Boolean) {
         correct = isCorrect
+        feedbackTitle = if (isCorrect) listOf("¡Excelente!", "¡Correcto!", "¡Muy bien!").random() else "¡Buen intento!"
         checked = true
         if (isCorrect) correctCount++
         haptics.performHapticFeedback(if (isCorrect) HapticFeedbackType.LongPress else HapticFeedbackType.TextHandleMove)
@@ -218,9 +227,8 @@ private fun LessonPlayer(vm: AppViewModel, nav: NavController, lesson: Lesson, n
         }
         BroteCoach(coach != null, coach.orEmpty(), Modifier.align(Alignment.BottomStart).padding(bottom = 96.dp))
         Box(Modifier.align(Alignment.BottomCenter)) {
-            val title = if (correct) listOf("¡Excelente!", "¡Correcto!", "¡Muy bien!").random() else "¡Buen intento!"
             val explain = if (correct) ex.explain else correctAnswerText(ex) + ex.explain
-            FeedbackPanel(checked, correct, title, explain, ::next)
+            FeedbackPanel(checked, correct, feedbackTitle, explain, ::next)
         }
     }
 
@@ -253,6 +261,15 @@ private fun InfoView(e: Exercise.Info, topic: String, kid: Boolean) {
             Text(e.text, style = PGType.Body.copy(fontSize = if (kid) 18.sp else 17.sp, lineHeight = if (kid) 26.sp else 25.sp))
         }
     }
+}
+
+/** Lo que Brote dice en voz alta para cada tipo de tarjeta (incluye las opciones para quien aún no lee). */
+private fun speechFor(e: Exercise, kid: Boolean): String = when (e) {
+    is Exercise.Info -> "${e.title}. ${e.text}"
+    is Exercise.Choice -> e.prompt + " " + e.options.joinToString(", ", postfix = ".") { it.text }
+    is Exercise.TrueFalse -> e.prompt + (if (kid) " ¿Es cierto?" else " ¿Verdadero o falso?")
+    is Exercise.Swipe -> "${e.prompt} ${e.card.text}."
+    is Exercise.Sort -> e.prompt + ": " + e.items.joinToString(", ") { it.text } + "."
 }
 
 private fun correctAnswerText(e: Exercise): String = when (e) {

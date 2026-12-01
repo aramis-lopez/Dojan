@@ -159,7 +159,15 @@ struct Avatar: View {
     let name: String
     let colorIndex: Int
     var size: CGFloat = 40
+    var avatar: String = ""
     var body: some View {
+        if !avatar.isEmpty, let def = Content.shared.avatar(avatar) {
+            AvatarArt(def: def, size: size)
+        } else {
+            initial
+        }
+    }
+    private var initial: some View {
         Text(String(name.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased())
             .font(PGFont.title(size * 0.42))
             .foregroundStyle(.white)
@@ -483,9 +491,12 @@ struct KidSheet: View {
     var initialName = ""
     var askAge = true
     var onDelete: (() -> Void)? = nil
-    let onSave: (String, Int) -> Void
+    /// nil = sin selector de avatar (al añadir un peque, su avatar se asigna al terminar su juego de bienvenida).
+    var initialAvatar: String? = nil
+    let onSave: (String, Int, String) -> Void
     @State private var name = ""
     @State private var age = 7
+    @State private var avatar = ""
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -496,14 +507,18 @@ struct KidSheet: View {
                 Text("Edad").pgCaption()
                 AgeChips(age: $age, bg: .white)
             }
+            if initialAvatar != nil {
+                Text("Avatar").pgCaption()
+                AvatarGrid(selected: $avatar)
+            }
             Spacer()
-            GameButton("Guardar", enabled: !name.trimmingCharacters(in: .whitespaces).isEmpty) { onSave(name, age); dismiss() }
+            GameButton("Guardar", enabled: !name.trimmingCharacters(in: .whitespaces).isEmpty) { onSave(name, age, avatar); dismiss() }
             if let onDelete { GameButton("Quitar de la familia", style: .secondary) { onDelete(); dismiss() } }
         }
         .padding(24)
         .background(PG.background)
-        .onAppear { name = initialName }
-        .presentationDetents([.medium])
+        .onAppear { name = initialName; avatar = initialAvatar ?? "" }
+        .presentationDetents(initialAvatar != nil ? [.large] : [.medium])
     }
 }
 

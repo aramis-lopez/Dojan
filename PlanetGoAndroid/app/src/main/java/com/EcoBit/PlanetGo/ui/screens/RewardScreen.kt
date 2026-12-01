@@ -128,6 +128,12 @@ fun RewardScreen(vm: AppViewModel, nav: NavController) {
         }
     }
     if (co2Info) Co2Sheet(vm.content.co2, r.kid, r.kgMes, onDismiss = { co2Info = false })
+    val say = com.EcoBit.PlanetGo.ui.components.LocalSay.current
+    LaunchedEffect(Unit) {
+        val title = when { r.topicDone -> "¡Tema completado!"; r.practice -> "¡Práctica terminada!"; else -> "¡Lección completada!" }
+        say("$title Respondiste ${r.correct} de ${r.total} bien. " + (if (r.kid) "Tu misión en casa: " else "Tu reto para esta semana: ") + r.habit + ". " + impactSentence(r.kid, r.pesosMes, r.kgMes))
+    }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { vm.stopVoice() } }
 }
 
 /** "Si lo haces cada mes ahorras unos $40 y evitas 4.5 kg de CO₂, como dejar de manejar 24 km." */

@@ -101,6 +101,8 @@ fun Brote(
     crown: Boolean = false,
     lookX: Float = 0f,
     lookY: Float = 0f,
+    /** Apertura de la boca (0 cerrada … 1 abierta) para sincronizarla con la voz; null = según el ánimo. */
+    mouth: Float? = null,
 ) {
     val paths = remember { BrotePaths }
     val t = rememberInfiniteTransition(label = "brote")
@@ -158,7 +160,7 @@ fun Brote(
             BroteMood.Talk -> 4f - wave * 6f
             else -> -wave * 5f
         }
-        val mouthOpen = when (mood) {
+        val mouthOpen = if (mouth != null) 0.3f + mouth * 0.95f else when (mood) {
             BroteMood.Talk -> talk
             BroteMood.Happy, BroteMood.Cheer -> 1.2f
             BroteMood.Think -> 0.55f

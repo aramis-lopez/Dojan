@@ -16,7 +16,8 @@ private struct HomeHeader: View {
         HStack {
             Button { model.forceWhoPlays = true } label: {
                 HStack(spacing: 4) {
-                    Avatar(name: p.name, colorIndex: p.colorIndex, size: 40)
+                    Avatar(name: p.name, colorIndex: p.colorIndex, size: 40, avatar: p.avatar)
+                    Text(p.name).pgBold().lineLimit(2).multilineTextAlignment(.leading).padding(.leading, 4)
                     Image(systemName: "arrow.left.arrow.right").font(.system(size: 13, weight: .bold)).foregroundStyle(PG.muted)
                 }
             }
@@ -97,7 +98,7 @@ private struct AdultHome: View {
                 }
                 .buttonStyle(PressableStyle())
                 .padding(.horizontal, 20).padding(.top, 8)
-                LearningPath(topic: current, titles: titles, profile: p) { i in model.path.append(.lesson(current, i)) }
+                LearningPath(topic: current, titles: titles, profile: p, onPractice: { model.path.append(.lesson(current, AppModel.practice)) }) { i in model.path.append(.lesson(current, i)) }
                 Spacer().frame(height: 24)
             }
         }
@@ -155,6 +156,7 @@ private struct KidHome: View {
         let pending = model.family?.approvals.contains { $0.profileId == p.id } == true
         let doneToday = p.missionDay == model.today
         let chatEnabled = model.family?.kidsChatEnabled != false
+        let greeting = "¡Hola, \(p.name)! Tu misión de hoy es: \(mission.text). Cuando la hagas, toca ¡Lo hice!"
         ScrollView {
             VStack(spacing: 0) {
                 HomeHeader(p: p)
@@ -202,6 +204,8 @@ private struct KidHome: View {
             }
         }
         .background(PG.airLight)
+        // Brote saluda y lee la misión del día (una vez por sesión) para quien aún no lee
+        .onAppear { model.sayOnce("kidhome-\(p.id)", greeting) }
     }
 }
 
@@ -214,7 +218,7 @@ struct PathScreen: View {
             VStack(spacing: 0) {
                 TopBar(onBack: { model.path.removeLast() }, title: model.content.topic(topic).title)
                 ScrollView {
-                    LearningPath(topic: topic, titles: model.nodeTitles(topic, kid: p.isKid), profile: p) { model.path.append(.lesson(topic, $0)) }
+                    LearningPath(topic: topic, titles: model.nodeTitles(topic, kid: p.isKid), profile: p, onPractice: { model.path.append(.lesson(topic, AppModel.practice)) }) { model.path.append(.lesson(topic, $0)) }
                     Spacer().frame(height: 24)
                 }
             }
@@ -237,6 +241,7 @@ struct LearningPath: View {
     let topic: String
     let titles: [String]
     let profile: Profile
+    var onPractice: (() -> Void)? = nil
     let onStart: (Int) -> Void
     @State private var fact: String?
 
@@ -250,7 +255,7 @@ struct LearningPath: View {
                 let side: CGFloat = x <= 0 ? 1 : -1
                 ZStack(alignment: .bottom) {
                     PathNode(state: state, main: c.main, dark: c.dark,
-                             icon: i == titles.count - 2 ? "sparkles" : (i == titles.count - 1 ? "trophy.fill" : "star.fill"),
+                             icon: i == titles.count - 1 ? "trophy.fill" : "star.fill",
                              label: state == .current ? title : nil) { if state != .locked { onStart(i) } }
                         .offset(x: x)
                     if state == .current {
@@ -258,8 +263,9 @@ struct LearningPath: View {
                             .offset(x: x + side * 110, y: 6)
                             .onTapGesture { withAnimation(.spring) { fact = funFacts.randomElement() } }
                         if let fact {
-                            SpeechBubble(text: fact).frame(maxWidth: 230)
-                                .offset(x: x + side * 60, y: -96)
+                            SpeechBubble(text: fact).frame(maxWidth: 280)
+                                .padding(.horizontal, 16)
+                                .offset(y: -96)
                                 .transition(.scale.combined(with: .opacity))
                         }
                     }
@@ -269,6 +275,21 @@ struct LearningPath: View {
             }
             if done >= titles.count {
                 Text("¡Tema completado! Puedes repetir cualquier lección.").pgCaption(color: c.dark).padding(.top, 16)
+            }
+            if let onPractice {
+                Button(action: onPractice) {
+                    HStack(spacing: 12) {
+                        Image(systemName: "sparkles").font(.system(size: 22, weight: .semibold)).foregroundStyle(c.dark)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Práctica con Brote").pgBold()
+                            Text("Opcional · preguntas nuevas hechas por IA según tu rutina").pgCaption()
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(14).background(RoundedRectangle(cornerRadius: 20).fill(.white))
+                }
+                .buttonStyle(PressableStyle())
+                .padding(.horizontal, 20).padding(.top, 20)
             }
         }
         .padding(.vertical, 12)
@@ -298,6 +319,7 @@ private struct PathNode: View {
         VStack(spacing: 8) {
             if let label {
                 Text("EMPEZAR · \(label)").font(PGFont.caption(12)).foregroundStyle(dark)
+                    .multilineTextAlignment(.center).lineLimit(2).frame(maxWidth: 190)
                     .padding(.horizontal, 12).padding(.vertical, 6)
                     .background(RoundedRectangle(cornerRadius: 12).fill(.white))
                     .overlay(RoundedRectangle(cornerRadius: 12).stroke(PG.line, lineWidth: 2))

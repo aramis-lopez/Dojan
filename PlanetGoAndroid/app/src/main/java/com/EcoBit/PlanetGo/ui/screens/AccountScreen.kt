@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
@@ -56,6 +58,7 @@ import com.EcoBit.PlanetGo.AppViewModel
 import com.EcoBit.PlanetGo.data.AuthState
 import com.EcoBit.PlanetGo.data.Profile
 import com.EcoBit.PlanetGo.ui.components.Avatar
+import com.EcoBit.PlanetGo.ui.components.AvatarPickerDialog
 import com.EcoBit.PlanetGo.ui.components.ButtonStyle
 import com.EcoBit.PlanetGo.ui.components.ConfirmDialog
 import com.EcoBit.PlanetGo.ui.components.GameButton
@@ -71,14 +74,16 @@ import com.EcoBit.PlanetGo.ui.theme.PGType
 fun AccountScreen(vm: AppViewModel, nav: NavController, onSwitchProfile: () -> Unit) {
     val profile by vm.profile.collectAsStateWithLifecycle()
     val p = profile ?: return
-    if (p.isKid) KidAccount(p, onSwitchProfile) else ParentAccount(vm, nav, p, onSwitchProfile)
+    if (p.isKid) KidAccount(vm, p, onSwitchProfile) else ParentAccount(vm, nav, p, onSwitchProfile)
 }
 
 @Composable
-private fun KidAccount(p: Profile, onSwitch: () -> Unit) {
+private fun KidAccount(vm: AppViewModel, p: Profile, onSwitch: () -> Unit) {
+    var picking by remember { mutableStateOf(false) }
+    if (picking) AvatarPickerDialog(p.avatar, "Elige tu compañero", onDismiss = { picking = false }) { vm.setAvatar(p.id, it); picking = false }
     Column(Modifier.fillMaxSize().background(PG.AirLight).statusBarsPadding().verticalScroll(rememberScrollState()).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(16.dp))
-        Avatar(p.name, p.colorIndex, 96.dp)
+        com.EcoBit.PlanetGo.ui.components.EditableAvatar(p.name, p.colorIndex, p.avatar, 96.dp) { picking = true }
         Spacer(Modifier.height(10.dp))
         Text(p.name, style = PGType.Title)
         Text("Guardián del Planeta", style = PGType.Caption)
@@ -121,7 +126,7 @@ private fun ParentAccount(vm: AppViewModel, nav: NavController, p: Profile, onSw
     Column(Modifier.fillMaxSize().background(PG.Background).statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
         Spacer(Modifier.height(16.dp))
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { editingSelf = true }) {
-            Avatar(p.name, p.colorIndex, 64.dp)
+            Avatar(p.name, p.colorIndex, 64.dp, avatar = p.avatar)
             Spacer(Modifier.width(14.dp))
             Column {
                 Text(p.name, style = PGType.Title)
@@ -136,7 +141,7 @@ private fun ParentAccount(vm: AppViewModel, nav: NavController, p: Profile, onSw
                 Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(18.dp)).background(PG.CoralLight).padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Avatar(a.profileName, kid?.colorIndex ?: 1, 34.dp)
+                Avatar(a.profileName, kid?.colorIndex ?: 1, 34.dp, avatar = kid?.avatar.orEmpty())
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text(a.text, style = PGType.BodyBold.copy(fontSize = 14.sp))
@@ -155,8 +160,8 @@ private fun ParentAccount(vm: AppViewModel, nav: NavController, p: Profile, onSw
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             f.kids.forEach { k ->
                 Column(Modifier.clip(RoundedCornerShape(12.dp)).clickable { editing = k }, horizontalAlignment = Alignment.CenterHorizontally) {
-                    Avatar(k.name, k.colorIndex, 56.dp)
-                    Text(k.name, style = PGType.Caption.copy(color = PG.Ink))
+                    Avatar(k.name, k.colorIndex, 56.dp, avatar = k.avatar)
+                    Text(k.name, style = PGType.Caption.copy(color = PG.Ink), textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2, modifier = Modifier.widthIn(max = 90.dp))
                     Text("${k.stars} ⭐", style = PGType.Caption.copy(fontSize = 11.sp))
                 }
             }
@@ -169,6 +174,11 @@ private fun ParentAccount(vm: AppViewModel, nav: NavController, p: Profile, onSw
         }
         Spacer(Modifier.height(12.dp))
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White)) {
+            val voiceOn by vm.voiceActive.collectAsStateWithLifecycle()
+            SettingRow(Icons.AutoMirrored.Outlined.VolumeUp, if (!voiceOn && vm.voice.mutedToday) "Voz de Brote · silenciada hoy" else "Voz de Brote") {
+                Switch(voiceOn, { vm.setVoiceEnabled(it) }, colors = SwitchDefaults.colors(checkedTrackColor = PG.Leaf, checkedThumbColor = Color.White))
+            }
+            Divider()
             SettingRow(Icons.Outlined.ChatBubbleOutline, "Amigo Brote para peques") {
                 Switch(f.kidsChatEnabled, { vm.setKidsChat(it) }, colors = SwitchDefaults.colors(checkedTrackColor = PG.Leaf, checkedThumbColor = Color.White))
             }
@@ -196,14 +206,16 @@ private fun ParentAccount(vm: AppViewModel, nav: NavController, p: Profile, onSw
         Spacer(Modifier.height(24.dp))
     }
 
-    if (adding) KidDialog(onDismiss = { adding = false }) { n, a -> vm.addKid(n, a); adding = false }
+    if (adding) KidDialog(onDismiss = { adding = false }) { n, a, _ -> vm.addKid(n, a); adding = false }
     editing?.let { k ->
-        KidDialog(k.name, "Editar a ${k.name}", onDismiss = { editing = null }, onDelete = { vm.removeKid(k.id); editing = null }) { n, _ ->
-            vm.renameProfile(k.id, n); editing = null
+        KidDialog(k.name, "Editar a ${k.name}", onDismiss = { editing = null }, onDelete = { vm.removeKid(k.id); editing = null }, initialAvatar = k.avatar) { n, _, av ->
+            vm.renameProfile(k.id, n); if (av.isNotBlank()) vm.setAvatar(k.id, av); editing = null
         }
     }
     if (editingSelf) {
-        KidDialog(p.name, "Tu nombre", onDismiss = { editingSelf = false }, onDelete = null) { n, _ -> vm.renameProfile(p.id, n); editingSelf = false }
+        KidDialog(p.name, "Tu perfil", onDismiss = { editingSelf = false }, onDelete = null, initialAvatar = p.avatar) { n, _, av ->
+            vm.renameProfile(p.id, n); if (av.isNotBlank()) vm.setAvatar(p.id, av); editingSelf = false
+        }
     }
     if (pinStep == 1) {
         PinDialog("Nuevo PIN", "Los peques lo necesitarán para entrar a tu perfil", onDismiss = { pinStep = 0 }) { pin ->

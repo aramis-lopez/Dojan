@@ -8,22 +8,42 @@ struct LessonScreen: View {
     let topic: String
     let node: Int
     @State private var lesson: Lesson?
+    @State private var failed = false
+    @State private var attempt = 0
 
     var body: some View {
+        let practice = node == AppModel.practice
         Group {
             if let lesson { LessonPlayer(lesson: lesson, node: node) }
-            else {
+            else if failed {
+                // La práctica con IA es opcional: si Brote no puede conectarse lo decimos claro (sin repetir otras lecciones).
+                VStack(spacing: 12) {
+                    Spacer()
+                    Brote(size: 150, mood: .think)
+                    Text("Brote no pudo preparar tu práctica").pgTitle(22).multilineTextAlignment(.center)
+                    Text("La práctica personalizada necesita internet y la IA de Brote. Tus lecciones del camino siguen disponibles sin conexión.")
+                        .pgBody(16, color: PG.inkSoft).multilineTextAlignment(.center)
+                    Spacer()
+                    GameButton("Intentar de nuevo") { failed = false; attempt += 1 }
+                    GameButton("Volver al camino", style: .secondary) { model.path.removeLast() }
+                }
+                .padding(24).frame(maxWidth: .infinity, maxHeight: .infinity).background(PG.background)
+            } else {
                 let kid = model.profile?.isKid == true
                 VStack(spacing: 16) {
                     Brote(size: 150, mood: .think)
-                    Text(node == model.nodeCount(topic, kid: kid) - 2 ? "Brote está preparando una lección solo para ti…" : (model.nodeTitles(topic, kid: kid)[safe: node] ?? ""))
+                    Text(practice ? "Brote está preparando una práctica solo para ti…" : (model.nodeTitles(topic, kid: kid)[safe: node] ?? ""))
                         .pgTitle(20).multilineTextAlignment(.center)
                     TypingDots(color: PG.leaf)
                 }
                 .padding(24).frame(maxWidth: .infinity, maxHeight: .infinity).background(PG.background)
             }
         }
-        .task { if lesson == nil { lesson = await model.prepareLesson(topic, index: node) } }
+        .task(id: attempt) {
+            guard lesson == nil else { return }
+            lesson = await model.prepareLesson(topic, index: node)
+            if lesson == nil { if practice { failed = true } else { model.path.removeLast() } }
+        }
     }
 }
 
@@ -48,17 +68,21 @@ private struct LessonPlayer: View {
             VStack(spacing: 0) {
                 TopBar(onBack: { askExit = true }, close: true, progress: (Double(index) + (checked ? 1 : 0)) / Double(lesson.exercises.count))
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(ex.prompt).pgTitle(isTrueFalse(ex) ? 22 : 26)
-                        .frame(maxWidth: .infinity, alignment: isSwipe(ex) ? .center : .leading)
-                        .multilineTextAlignment(isSwipe(ex) ? .center : .leading)
-                        .padding(.top, 8).padding(.bottom, 20)
+                    if !ex.isInfo {
+                        Text(ex.prompt).pgTitle(isTrueFalse(ex) ? 22 : 26)
+                            .frame(maxWidth: .infinity, alignment: isSwipe(ex) ? .center : .leading)
+                            .multilineTextAlignment(isSwipe(ex) ? .center : .leading)
+                            .padding(.top, 8).padding(.bottom, 20)
+                    }
                     exerciseView(ex, kid: kid)
                     Spacer()
                 }
                 .padding(.horizontal, 20)
                 .id(index)
                 .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity), removal: .move(edge: .leading).combined(with: .opacity)))
-                if !checked, !isSort(ex) {
+                if ex.isInfo {
+                    GameButton(kid ? "¡Entendido!" : "Entendido, a practicar") { next() }.padding(20)
+                } else if !checked, !isSort(ex) {
                     GameButton("Comprobar", enabled: hasAnswer(ex)) { check(isCorrect(ex)) }.padding(20)
                 }
             }
@@ -81,7 +105,18 @@ private struct LessonPlayer: View {
             try? await Task.sleep(for: .seconds(2.3))
             coach = nil
         }
-        .onAppear { if lesson.personalized { coach = kid ? "¡Hice este reto para ti! ✨" : "Esta lección la armé con tu rutina ✨" } }
+        .onAppear {
+            if lesson.personalized { coach = kid ? "¡Hice esta práctica para ti! ✨" : "Armé esta práctica con tu rutina ✨" }
+            model.say(speech(for: lesson.exercises[index], kid: kid))
+        }
+        // Brote lee cada tarjeta (y su mensaje de ánimo si aparece) y luego la retroalimentación
+        .onChange(of: index) { _, i in model.say([coach, speech(for: lesson.exercises[i], kid: kid)].compactMap { $0 }.joined(separator: ". ")) }
+        .onChange(of: checked) { _, isChecked in
+            guard isChecked else { return }
+            let e = lesson.exercises[index]
+            model.say(feedbackTitle + ". " + (correct ? e.explain : correctText(e) + e.explain))
+        }
+        .onDisappear { model.voice.stop() }
     }
 
     @ViewBuilder private func exerciseView(_ ex: Exercise, kid: Bool) -> some View {
@@ -98,6 +133,19 @@ private struct LessonPlayer: View {
             }
         case .sort(_, let bins, let items, _):
             SortView(bins: bins, items: items) { mistakes in if !checked { check(mistakes == 0) } }
+        case .info(let title, let text, let icon):
+            InfoCardView(title: title, text: text, icon: icon, topic: lesson.topic, kid: kid)
+        }
+    }
+
+    /// Lo que Brote dice en voz alta para cada tipo de tarjeta (incluye las opciones para quien aún no lee).
+    private func speech(for e: Exercise, kid: Bool) -> String {
+        switch e {
+        case .info(let t, let text, _): "\(t). \(text)"
+        case .choice(let p, let options, _, _): p + " " + options.map(\.text).joined(separator: ", ") + "."
+        case .trueFalse(let p, _, _): p + (kid ? " ¿Es cierto?" : " ¿Verdadero o falso?")
+        case .swipe(let p, let card, _, _, _, _): "\(p) \(card.text)."
+        case .sort(let p, _, let items, _): p + ": " + items.map(\.text).joined(separator: ", ") + "."
         }
     }
 
@@ -110,7 +158,9 @@ private struct LessonPlayer: View {
     }
 
     private func next() {
-        let wasCorrect = correct
+        let wasInfo = lesson.exercises[index].isInfo
+        let wasCorrect = correct || wasInfo
+        correct = false
         if index + 1 >= lesson.exercises.count {
             model.completeLesson(lesson, correct: correctCount, node: node)
             model.path.removeLast()
@@ -119,19 +169,20 @@ private struct LessonPlayer: View {
         }
         checked = false; choice = nil; bool = nil
         withAnimation(.easeInOut(duration: 0.3)) { index += 1 }
+        if wasInfo { return }
         if !wasCorrect { coach = encourage.randomElement() }
         else if index == lesson.exercises.count / 2 || (index == lesson.exercises.count - 1 && correctCount == index) { coach = cheers.randomElement() }
     }
 
     private func hasAnswer(_ ex: Exercise) -> Bool {
-        switch ex { case .choice: choice != nil; case .trueFalse, .swipe: bool != nil; case .sort: false }
+        switch ex { case .choice: choice != nil; case .trueFalse, .swipe: bool != nil; case .sort, .info: false }
     }
     private func isCorrect(_ ex: Exercise) -> Bool {
         switch ex {
         case .choice(_, _, let a, _): choice == a
         case .trueFalse(_, let a, _): bool == a
         case .swipe(_, _, _, _, let l, _): bool == l
-        case .sort: false
+        case .sort, .info: false
         }
     }
     private func correctText(_ ex: Exercise) -> String {
@@ -139,7 +190,7 @@ private struct LessonPlayer: View {
         case .choice(_, let o, let a, _): "Respuesta: \(o[safe: a]?.text ?? ""). "
         case .trueFalse(_, let a, _): a ? "Es verdadero. " : "Es falso. "
         case .swipe(_, _, let l, let r, let al, _): "Era \"\(al ? l : r)\". "
-        case .sort: ""
+        case .sort, .info: ""
         }
     }
     private func isSwipe(_ e: Exercise) -> Bool { if case .swipe = e { true } else { false } }
@@ -360,59 +411,98 @@ private struct DraggableItem: View {
     }
 }
 
-// MARK: ¡Bien hecho!
-
-/// Doble resultado: pesos ahorrados (adultos) y CO₂ evitado.
-struct RewardScreen: View {
-    @Environment(AppModel.self) private var model
-    @State private var appear = false
+/// Tarjeta didáctica: Brote explica el concepto antes de las preguntas.
+private struct InfoCardView: View {
+    let title: String, text: String, icon: String, topic: String, kid: Bool
     var body: some View {
-        let r = model.lastReward
-        ZStack {
-            PG.leafLight.ignoresSafeArea()
-            Confetti().ignoresSafeArea()
-            VStack(spacing: 0) {
-                Spacer()
-                Brote(size: 200, mood: .cheer)
-                Text(r?.topicDone == true ? "¡Tema completado!" : "¡Bien hecho!").pgTitle(32, color: PG.leafDark).padding(.top, 16)
-                if let r, r.streakUp, r.streak > 1 {
-                    Label("¡\(r.streak) días seguidos!", systemImage: "flame.fill").font(PGFont.bold()).foregroundStyle(PG.coral).padding(.top, 8)
+        let c = topicColors(topic)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack { Brote(size: 96, mood: .talk); Text(kid ? "¡Aprende con Brote!" : "Antes de practicar").font(PGFont.semi(17)).foregroundStyle(PG.inkSoft) }
+                VStack(alignment: .leading, spacing: 12) {
+                    IconBubble(symbol: pgSymbol(icon), tint: c.dark, bg: c.light, size: 60, iconSize: 30)
+                    Text(title).pgTitle(24)
+                    Text(text).pgBody(kid ? 18 : 17).lineSpacing(4)
                 }
-                if let r {
-                    HStack(spacing: 10) {
-                        RewardCard(symbol: "star.fill", text: "+\(r.xp) XP", color: PG.sunDark, order: 0, appear: appear)
-                        if r.kid { RewardCard(symbol: "leaf.fill", text: "+1 hoja", color: PG.leafDark, order: 1, appear: appear) }
-                        else { RewardCard(symbol: "dollarsign", text: "$\(r.pesosMes)/mes", color: PG.leafDark, order: 1, appear: appear) }
-                        RewardCard(symbol: "cloud.fill", text: "\(Footprint.kg(r.kgMes)) kg", color: PG.waterDark, order: 2, appear: appear)
-                    }
-                    .padding(.top, 24)
-                    Text(r.kid ? "¡Si lo haces en casa, el aire queda más limpio!" : "Si aplicas este hábito: ahorras dinero y evitas CO₂ cada mes.")
-                        .pgCaption().multilineTextAlignment(.center).padding(.top, 12)
-                }
-                Spacer(); Spacer()
-                GameButton("Continuar") { model.path.removeLast() }
+                .padding(20).frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 24).fill(.white))
             }
-            .padding(20)
+            .padding(.top, 8)
         }
-        .onAppear { appear = true }
     }
 }
 
-private struct RewardCard: View {
-    let symbol: String
-    let text: String
-    let color: Color
-    let order: Int
-    let appear: Bool
+// MARK: Lección completada
+
+/// Cierre de lección: qué lograste, tu reto para la semana (con su impacto explicado) y qué sigue.
+struct RewardScreen: View {
+    @Environment(AppModel.self) private var model
+    @State private var appear = false
+    @State private var co2 = false
     var body: some View {
-        VStack(spacing: 6) {
-            Image(systemName: symbol).font(.system(size: 22, weight: .bold)).foregroundStyle(color)
-            Text(text).pgBold(15, color: color)
+        if let r = model.lastReward {
+            let c = topicColors(r.topic)
+            ZStack {
+                PG.leafLight.ignoresSafeArea()
+                Confetti().ignoresSafeArea()
+                VStack(spacing: 0) {
+                    ScrollView {
+                        VStack(spacing: 12) {
+                            Brote(size: 150, mood: .cheer)
+                            Text(r.topicDone ? "¡Tema completado!" : (r.practice ? "¡Práctica terminada!" : "¡Lección completada!")).pgTitle(30, color: PG.leafDark).multilineTextAlignment(.center)
+                            Text("Terminaste «\(r.lessonTitle)»").pgBody(16, color: PG.inkSoft).multilineTextAlignment(.center)
+                            HStack(spacing: 10) {
+                                RewardStat(symbol: "checkmark.circle.fill", color: PG.leafDark, value: "\(r.correct) de \(r.total)", label: "respuestas bien")
+                                RewardStat(symbol: "star.fill", color: PG.sunDark, value: "+\(r.xp)", label: "estrellas")
+                                RewardStat(symbol: "flame.fill", color: PG.coral, value: "\(r.streak)", label: r.streak == 1 ? "día de racha" : "días de racha")
+                            }
+                            VStack(alignment: .leading, spacing: 8) {
+                                Label(r.kid ? "Tu misión en casa" : "Tu reto para esta semana", systemImage: "flag.fill").font(PGFont.caption()).foregroundStyle(c.dark)
+                                Text(r.habit).pgTitle(20)
+                                Text(impactSentence(kid: r.kid, pesos: r.pesosMes, kg: r.kgMes)).pgBody(15, color: PG.inkSoft)
+                                if r.kgMes > 0 { Co2Link(text: "¿Qué es el CO₂?") { co2 = true } }
+                            }
+                            .padding(18).frame(maxWidth: .infinity, alignment: .leading)
+                            .background(RoundedRectangle(cornerRadius: 22).fill(.white))
+                            .scaleEffect(appear ? 1 : 0.6).opacity(appear ? 1 : 0)
+                            let next: String? = r.topicDone ? "Terminaste todo el tema. Puedes repetir lecciones, practicar con Brote o empezar otro tema."
+                                : r.nextTitle.map { "Siguiente lección: «\($0)»" }
+                            if let next {
+                                HStack(spacing: 8) {
+                                    Image(systemName: "arrow.right").foregroundStyle(c.dark)
+                                    Text(next).pgBold(14)
+                                    Spacer(minLength: 0)
+                                }
+                                .padding(14).background(RoundedRectangle(cornerRadius: 16).fill(c.light))
+                            }
+                        }
+                        .padding(.top, 12)
+                    }
+                    GameButton("Continuar") { model.path.removeLast() }.padding(.vertical, 16)
+                }
+                .padding(.horizontal, 20)
+            }
+            .onAppear {
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.6).delay(0.25)) { appear = true }
+                let title = r.topicDone ? "¡Tema completado!" : (r.practice ? "¡Práctica terminada!" : "¡Lección completada!")
+                model.say("\(title) Respondiste \(r.correct) de \(r.total) bien. " + (r.kid ? "Tu misión en casa: " : "Tu reto para esta semana: ") + r.habit + ". " + impactSentence(kid: r.kid, pesos: r.pesosMes, kg: r.kgMes))
+            }
+            .onDisappear { model.voice.stop() }
+            .sheet(isPresented: $co2) { Co2Sheet(info: model.content.co2, kid: r.kid, kg: r.kgMes) }
         }
-        .frame(maxWidth: .infinity).padding(.vertical, 16)
+    }
+}
+
+private struct RewardStat: View {
+    let symbol: String, color: Color, value: String, label: String
+    var body: some View {
+        VStack(spacing: 4) {
+            Image(systemName: symbol).font(.system(size: 20, weight: .bold)).foregroundStyle(color)
+            Text(value).pgTitle(18, color: color)
+            Text(label).pgCaption(12).multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity).padding(.vertical, 12).padding(.horizontal, 4)
         .background(RoundedRectangle(cornerRadius: 18).fill(.white))
-        .scaleEffect(appear ? 1 : 0)
-        .animation(.spring(response: 0.5, dampingFraction: 0.55).delay(0.3 + Double(order) * 0.18), value: appear)
     }
 }
 

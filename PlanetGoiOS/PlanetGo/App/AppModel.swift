@@ -2,7 +2,12 @@ import SwiftUI
 import CryptoKit
 
 /// Resultado al terminar una lección (pantalla "¡Bien hecho!").
-struct LessonReward: Hashable { let xp: Int; let pesosMes: Int; let kgMes: Double; let streak: Int; let streakUp: Bool; let topicDone: Bool; let kid: Bool }
+/// Resultado al terminar una lección (pantalla final).
+struct LessonReward: Hashable {
+    let xp: Int; let pesosMes: Int; let kgMes: Double; let streak: Int; let streakUp: Bool; let topicDone: Bool; let kid: Bool
+    var lessonTitle = ""; var topic = ""; var habit = ""; var correct = 0; var total = 0
+    var checkpoint = false; var practice = false; var nextTitle: String? = nil
+}
 struct ScanResult { let predictions: [Prediction]; let photo: UIImage? }
 
 enum Route: Hashable {
@@ -21,6 +26,14 @@ final class AppModel {
     var toast: String?
     var path: [Route] = []
     var forceWhoPlays = false
+
+    /// La voz de Brote (lee tarjetas y mensajes).
+    let voice = BroteVoice()
+    @ObservationIgnored private var spokenOnce = Set<String>()
+    /// Brote dice `text` en voz alta (más lento para peques).
+    func say(_ text: String) { voice.speak(text, kid: profile?.isKid == true) }
+    /// Habla solo la primera vez por sesión (por ejemplo, el saludo de la misión del día).
+    func sayOnce(_ key: String, _ text: String) { if spokenOnce.insert(key).inserted { say(text) } }
 
     // Estado transitorio de pantallas
     var activeLesson: Lesson?
@@ -64,10 +77,25 @@ final class AppModel {
 
     struct NewKid: Hashable { let name: String; let age: Int }
 
+    /// Avatar para quien termina el registro de adulto: el del tema con el que empieza su plan.
+    func parentAvatar(for quiz: [String: String]) -> String {
+        content.pickAvatar(topic: Footprint.topicPriority(quiz, content.factors).first ?? "energia", kid: false)
+    }
+
+    /// Avatar para un peque al terminar su juego de bienvenida: el de su tema favorito, sin repetir el de otro integrante.
+    func kidAvatar(for profileId: String, favorite: String) -> String {
+        if let a = family?.profile(profileId)?.avatar, !a.isEmpty { return a }
+        let taken = family?.profiles.filter { $0.id != profileId }.map(\.avatar) ?? []
+        return content.pickAvatar(topic: favorite, kid: true, taken: taken)
+    }
+
+    func setAvatar(_ profileId: String, _ avatar: String) { repo.updateProfile(profileId) { $0.avatar = avatar } }
+
     func createFamily(parentName: String, kids: [NewKid], quiz: [String: String]) {
         guard case .signedIn(let uid, _, _, _) = repo.auth else { return }
         let now = nowMs()
-        let parent = Profile(name: parentName.trimmingCharacters(in: .whitespaces).isEmpty ? "Yo" : parentName, role: Profile.parentRole, colorIndex: 0, quizDone: true, createdAt: now)
+        var parent = Profile(name: parentName.trimmingCharacters(in: .whitespaces).isEmpty ? "Yo" : parentName, role: Profile.parentRole, colorIndex: 0, quizDone: true, createdAt: now)
+        parent.avatar = parentAvatar(for: quiz)
         let kidProfiles = kids.filter { !$0.name.isEmpty }.enumerated().map { i, k in
             Profile(name: k.name, role: Profile.kidRole, colorIndex: i + 1, age: k.age, createdAt: now + Int64(i) + 1)
         }
@@ -91,7 +119,9 @@ final class AppModel {
     func removeKid(_ id: String) { repo.update { f in f.profiles.removeAll { $0.id == id }; f.approvals.removeAll { $0.profileId == id } } }
 
     func completeKidQuiz(_ id: String, answers: [String: String]) {
-        repo.updateProfile(id) { p in p.quizDone = true; p.favoriteTopic = answers["k3"] ?? "energia"; p.stars += 10; p.xp += 10 }
+        let fav = answers["k3"] ?? "energia"
+        let avatar = kidAvatar(for: id, favorite: fav)
+        repo.updateProfile(id) { p in p.quizDone = true; p.favoriteTopic = fav; p.stars += 10; p.xp += 10; p.avatar = avatar }
     }
 
     // MARK: Aprendizaje
@@ -106,33 +136,24 @@ final class AppModel {
         return Footprint.topicPriority(f.quiz, content.factors)
     }
 
-    func nodeTitles(_ topic: String, kid: Bool) -> [String] {
-        content.lessonsFor(topic, kid: kid).map(\.title) + [kid ? "Reto de Brote" : "Hecha para ti", "Repaso"]
-    }
+    /// Índice de la práctica opcional creada por la IA (no es un nodo del camino).
+    static let practice = -1
 
-    func nodeCount(_ topic: String, kid: Bool) -> Int { content.lessonsFor(topic, kid: kid).count + 2 }
+    /// El camino de cada tema son sus lecciones escritas a mano: 6 lecciones + un reto final.
+    func nodeTitles(_ topic: String, kid: Bool) -> [String] { content.lessonsFor(topic, kid: kid).map(\.title) }
+    func nodeCount(_ topic: String, kid: Bool) -> Int { content.lessonsFor(topic, kid: kid).count }
 
-    /// Prepara la lección del nodo [index]. El nodo de IA se genera con Gemini.
-    func prepareLesson(_ topic: String, index: Int) async -> Lesson {
+    /// Prepara la lección del nodo [index]. La práctica con IA regresa nil si Brote no responde (nunca se repiten preguntas).
+    func prepareLesson(_ topic: String, index: Int) async -> Lesson? {
         let kid = profile?.isKid == true
-        let statics = content.lessonsFor(topic, kid: kid)
-        let lesson: Lesson
-        if index < statics.count {
-            lesson = statics[index]
-        } else if index == statics.count {
-            lesson = await BroteAI.personalLesson(broteContext(), topic: topic, topicTitle: content.topic(topic).title) ?? mixLesson(topic, kid: kid, title: "Hecha para ti", personalized: true)
+        let lesson: Lesson?
+        if index == AppModel.practice {
+            lesson = await BroteAI.personalLesson(broteContext(), topic: topic, topicTitle: content.topic(topic).title)
         } else {
-            lesson = mixLesson(topic, kid: kid, title: "Repaso", personalized: false)
+            lesson = content.lessonsFor(topic, kid: kid)[safe: index]
         }
         activeLesson = lesson
         return lesson
-    }
-
-    private func mixLesson(_ topic: String, kid: Bool, title: String, personalized: Bool) -> Lesson {
-        let statics = content.lessonsFor(topic, kid: kid)
-        let ex = Array(statics.flatMap(\.exercises).shuffled().prefix(5))
-        let habit = statics.max { $0.habit.kgMes < $1.habit.kgMes }?.habit ?? Habit()
-        return Lesson(id: "\(topic)-mix", topic: topic, audience: kid ? "kid" : "adult", title: title, icon: personalized ? "star" : "check", habit: habit, exercises: ex, personalized: personalized)
     }
 
     @discardableResult
@@ -149,7 +170,10 @@ final class AppModel {
             q.progress[lesson.topic] = newProgress; q.lessonsDone += 1
         }
         let r = LessonReward(xp: xp, pesosMes: lesson.habit.pesosMes, kgMes: lesson.habit.kgMes, streak: newStreak,
-                             streakUp: p.lastActiveDay != today, topicDone: newProgress == count && prev < count, kid: p.isKid)
+                             streakUp: p.lastActiveDay != today, topicDone: newProgress == count && prev < count, kid: p.isKid,
+                             lessonTitle: lesson.title, topic: lesson.topic, habit: lesson.habit.text, correct: correct, total: lesson.graded,
+                             checkpoint: lesson.checkpoint, practice: node == AppModel.practice,
+                             nextTitle: node >= 0 ? content.lessonsFor(lesson.topic, kid: p.isKid)[safe: node + 1]?.title : nil)
         lastReward = r
         return r
     }
@@ -209,6 +233,7 @@ final class AppModel {
         let hello = p?.isKid == true ? "¡Hola, \(p!.name)! 🌳 Soy Brote. Pregúntame lo que quieras sobre cuidar el planeta."
             : "¡Hola\(p.map { ", \($0.name)" } ?? "")! Soy Brote 🌳. Puedo darte ideas para reusar tus residuos, decirte dónde llevarlos o ayudarte a ahorrar."
         chat = [ChatMessage(fromUser: false, text: hello)]
+        say(hello)
     }
 
     func send(_ text: String) {
@@ -220,6 +245,7 @@ final class AppModel {
         Task {
             let reply = await BroteAI.reply(broteContext(), history: history, message: msg)
             chat.append(ChatMessage(fromUser: false, text: reply))
+            say(reply)
             typing = false
         }
     }
@@ -234,11 +260,21 @@ final class AppModel {
         guard let f = family else { return nil }
         let now = Footprint.forMonth(Day.month(), receipts: repo.receipts, quiz: f.quiz, f: content.factors)
         let prev = Footprint.forMonth(Day.month(-1), receipts: repo.receipts, quiz: f.quiz, f: content.factors, estimateMissing: false)
-        var s = "Este mes: " + now.parts.map { "\($0.label) \(Footprint.kg($0.kg)) kg\($0.estimated ? " (estimado)" : "")" }.joined(separator: ", ") + ". "
-        if !prev.parts.isEmpty { s += "Mes anterior: " + prev.parts.map { "\($0.label) \(Footprint.kg($0.kg)) kg" }.joined(separator: ", ") + ". " }
-        let h = repo.sensors.history.suffix(7)
-        if !h.isEmpty { s += "Medidores últimos días: " + h.map { "\($0.day): \(String(format: "%.1f", $0.kwh)) kWh, \(Int($0.liters)) L" }.joined(separator: ", ") + ". " }
-        s += "Rutina: \(f.quiz)."
+        // Resumen de datos reales del hogar en texto (para que la IA dé respuestas concretas)
+        var s = "Huella de este mes: \(Footprint.kg(now.total)) kg CO2. Desglose: "
+        s += now.parts.map { "\($0.label) \(Footprint.kg($0.kg)) kg (\(Int($0.kg / max(now.total, 0.01) * 100))%, \($0.estimated ? "estimado con el quiz" : "de recibos reales"))" }.joined(separator: ", ") + ". "
+        if let top = now.parts.max(by: { $0.kg < $1.kg }) { s += "La mayor fuente es \(top.label). " }
+        if !prev.parts.isEmpty { s += "Mes anterior con recibos: \(Footprint.kg(prev.total)) kg. " }
+        for r in repo.receipts.prefix(6) {
+            s += "Recibo \(Receipt.label(r.type)) \(r.month): \(Footprint.pesos(r.amount))\(r.quantity > 0 ? ", \(r.quantity) \(Receipt.unit(r.type))" : "")\(r.bimonthly ? " (bimestral)" : ""). "
+        }
+        let h = Array(repo.sensors.history.suffix(7))
+        if !h.isEmpty, let maxK = h.max(by: { $0.kwh < $1.kwh }), let maxL = h.max(by: { $0.liters < $1.liters }) {
+            let avgK = h.map(\.kwh).reduce(0, +) / Double(h.count), avgL = h.map(\.liters).reduce(0, +) / Double(h.count)
+            s += "Medidores (últimos \(h.count) días): luz promedio \(String(format: "%.1f", avgK)) kWh por día, máximo \(String(format: "%.1f", maxK.kwh)) kWh el \(maxK.day); "
+            s += "agua promedio \(Int(avgL)) litros por día, máximo \(Int(maxL.liters)) litros el \(maxL.day). "
+        }
+        s += "Rutina declarada: transporte=\(f.quiz["transporte"] ?? "?"), personas=\(f.quiz["personas"] ?? "?"), recibo de luz bimestral aprox. \(f.quiz["luz"] ?? "?") pesos, ducha=\(f.quiz["ducha"] ?? "?") min, separa basura=\(f.quiz["basura"] ?? "?")."
         return await BroteAI.analyzeMonth(broteContext(), data: s)
     }
 
@@ -257,12 +293,14 @@ final class AppModel {
         return String((0..<6).map { _ in chars.randomElement()! })
     }
 
+    /// Los cupones vienen incluidos con Premium: uno activo por cupón; si ya hay uno vigente se reabre.
     func redeem(_ c: Coupon) -> RedeemedCoupon? {
-        guard let f = family, f.premium, f.familyStars >= c.cost else { return nil }
+        guard let f = family, f.premium else { return nil }
         let now = nowMs()
+        if let active = f.coupons.first(where: { $0.couponId == c.id && $0.expiresAt > now }) { openedCoupon = active; return active }
         let code = "PG-" + String((0..<8).map { _ in Array("0123456789ABCDEF").randomElement()! })
         let r = RedeemedCoupon(couponId: c.id, code: code, redeemedAt: now, expiresAt: now + Int64(c.validDays) * 86_400_000)
-        repo.update { $0.coupons.append(r); $0.spentStars += c.cost }
+        repo.update { $0.coupons.append(r) }
         openedCoupon = r
         return r
     }

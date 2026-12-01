@@ -84,6 +84,8 @@ fun PlanetGoRoot(vm: AppViewModel) {
         message?.let { snackbar.showSnackbar(it); vm.clearMessage() }
     }
 
+    val speaking by vm.speaking.collectAsStateWithLifecycle()
+    androidx.compose.runtime.CompositionLocalProvider(com.EcoBit.PlanetGo.ui.components.LocalSay provides { t: String -> vm.say(t) }) {
     Box(Modifier.fillMaxSize()) {
         AnimatedContent(
             targetState = stage,
@@ -95,13 +97,19 @@ fun PlanetGoRoot(vm: AppViewModel) {
                 Stage.Welcome -> WelcomeScreen(vm)
                 Stage.Onboarding -> OnboardingScreen(vm)
                 Stage.WhoPlays -> WhoPlaysScreen(vm, onPicked = { forceWho = false })
-                Stage.KidQuiz -> KidQuizScreen(vm)
+                Stage.KidQuiz -> KidQuizScreen(vm, onExit = { forceWho = true })
                 Stage.App -> MainNav(vm, onSwitchProfile = { forceWho = true })
             }
+        }
+        val voiceWord by vm.voiceWord.collectAsStateWithLifecycle()
+        com.EcoBit.PlanetGo.ui.components.VoiceBubble(speaking, voiceWord) {
+            vm.muteVoiceToday()
+            vm.toast("Brote no hablará hasta mañana. Puedes activarlo en Cuenta.")
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp)) {
             Snackbar(containerColor = PG.Ink, contentColor = androidx.compose.ui.graphics.Color.White) { Text(it.visuals.message, style = PGType.Body.copy(color = androidx.compose.ui.graphics.Color.White)) }
         }
+    }
     }
 }
 
