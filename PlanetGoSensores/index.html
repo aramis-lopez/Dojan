@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PlanetGo Sensores</title>
+  <meta name="description" content="Simulador 2D de los medidores de agua y luz de PlanetGo." />
+  <link rel="icon" href="brote.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="brote.svg" alt="" class="logo" />
+      <div>
+        <h1>PlanetGo Sensores</h1>
+        <p>Simulador de los medidores de agua y luz del plan Premium</p>
+      </div>
+    </div>
+    <form id="connect" class="connect" autocomplete="off">
+      <label for="code">Código de tu casa</label>
+      <div class="connect-row">
+        <input id="code" maxlength="6" placeholder="ABC123" spellcheck="false" />
+        <button type="submit" class="btn">Conectar</button>
+      </div>
+      <div id="status" class="status off"><span class="dot"></span><span id="statusText">Sin conectar · el simulador funciona igual</span></div>
+    </form>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="agua" role="tab" aria-selected="true">💧 Agua</button>
+    <button class="tab" data-tab="luz" role="tab" aria-selected="false">💡 Luz</button>
+    <div class="speed">
+      <span>Velocidad</span>
+      <button class="chip active" data-speed="1">x1</button>
+      <button class="chip" data-speed="60">x60</button>
+      <button class="chip" data-speed="600">x600</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- ======================= AGUA ======================= -->
+    <section id="agua" class="scene active">
+      <div class="stage">
+        <svg viewBox="0 0 800 520" class="art" aria-label="Casa con tinaco, tubería con sensor de flujo y baño">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E0EFFB"/><stop offset="1" stop-color="#F3F8F1"/></linearGradient>
+            <linearGradient id="waterG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc6fb"/><stop offset="1" stop-color="#2186D2"/></linearGradient>
+            <clipPath id="tankClip"><rect x="500" y="40" width="120" height="100" rx="18"/></clipPath>
+          </defs>
+          <rect width="800" height="520" fill="url(#sky)"/>
+          <circle cx="90" cy="80" r="34" fill="#FFC23D" opacity=".9"/>
+          <rect y="470" width="800" height="50" fill="#C98A4B"/>
+          <rect y="462" width="800" height="12" fill="#35C46B"/>
+
+          <!-- Casa -->
+          <polygon points="120,180 400,60 680,180" fill="#A86D33"/>
+          <rect x="140" y="175" width="520" height="290" fill="#FFF7EC" stroke="#E3D3BF" stroke-width="4"/>
+          <rect x="140" y="175" width="520" height="16" fill="#EAD9C3"/>
+          <line x1="430" y1="191" x2="430" y2="465" stroke="#E3D3BF" stroke-width="4"/>
+          <!-- azulejo del baño -->
+          <g opacity=".35">
+            <rect x="150" y="300" width="275" height="160" fill="#E0EFFB"/>
+            <path d="M150 340H425M150 380H425M150 420H425M190 300V460M230 300V460M270 300V460M310 300V460M350 300V460M390 300V460" stroke="#9cc9ee" stroke-width="2"/>
+          </g>
+
+          <!-- Tinaco -->
+          <rect x="530" y="140" width="10" height="34" fill="#6E7C74"/>
+          <rect x="580" y="140" width="10" height="34" fill="#6E7C74"/>
+          <rect x="500" y="40" width="120" height="100" rx="18" fill="#cfd8d2" stroke="#6E7C74" stroke-width="4"/>
+          <g clip-path="url(#tankClip)">
+            <rect id="tankWater" x="500" y="50" width="120" height="90" fill="url(#waterG)" opacity=".85"/>
+          </g>
+          <rect x="500" y="40" width="120" height="100" rx="18" fill="none" stroke="#6E7C74" stroke-width="4"/>
+          <rect x="545" y="30" width="30" height="14" rx="4" fill="#6E7C74"/>
+          <text x="560" y="98" text-anchor="middle" class="svgLabel" id="tankPct">100%</text>
+
+          <!-- Tubería principal -->
+          <path id="pipe" d="M560 140 V230 H640 V290 H460 V250 H330 V300" fill="none" stroke="#9AA8A0" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+          <path id="pipeFlow" d="M560 140 V230 H640 V290 H460 V250 H330 V300" fill="none" stroke="#3DA8F5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 14" class="flow"/>
+
+          <!-- Sensor de flujo -->
+          <g id="sensorW" transform="translate(600,212)">
+            <rect x="0" y="0" width="92" height="44" rx="10" fill="#173A2A"/>
+            <rect x="8" y="8" width="60" height="28" rx="5" fill="#0f2a1e"/>
+            <text x="38" y="28" text-anchor="middle" class="lcd" id="lcdW">0.0</text>
+            <circle id="ledW" cx="80" cy="22" r="6" fill="#35C46B"/>
+            <text x="46" y="60" text-anchor="middle" class="svgSmall">Sensor de flujo</text>
+          </g>
+
+          <!-- Regadera -->
+          <path d="M460 250 V215 H500" fill="none" stroke="#9AA8A0" stroke-width="10" stroke-linecap="round"/>
+          <ellipse cx="510" cy="222" rx="22" ry="8" fill="#8C9A92"/>
+          <g id="showerDrops" class="drops">
+            <line x1="498" y1="234" x2="492" y2="300"/><line x1="506" y1="234" x2="504" y2="320"/><line x1="514" y1="234" x2="516" y2="310"/><line x1="522" y1="234" x2="528" y2="296"/>
+          </g>
+          <rect x="470" y="440" width="90" height="20" rx="6" fill="#dfe8e2"/>
+          <text x="510" y="203" text-anchor="middle" class="svgSmall">Regadera</text>
+
+          <!-- Lavabo -->
+          <rect x="270" y="330" width="120" height="22" rx="10" fill="#ffffff" stroke="#c9d6cf" stroke-width="3"/>
+          <path d="M285 352 Q330 400 375 352" fill="#ffffff" stroke="#c9d6cf" stroke-width="3"/>
+          <rect x="322" y="380" width="16" height="80" fill="#e6ece8"/>
+          <path d="M330 300 V312 H352" fill="none" stroke="#8C9A92" stroke-width="9" stroke-linecap="round"/>
+          <g id="faucet" class="clickable" tabindex="0" role="button" aria-label="Abrir o cerrar la llave del lavabo">
+            <circle cx="330" cy="298" r="11" fill="#2186D2"/>
+            <rect x="324" y="285" width="12" height="8" rx="3" fill="#173A2A"/>
+          </g>
+          <rect id="sinkStream" x="347" y="314" width="7" height="0" rx="3" fill="#3DA8F5"/>
+
+          <!-- Escusado -->
+          <rect x="570" y="370" width="46" height="60" rx="8" fill="#fff" stroke="#c9d6cf" stroke-width="3"/>
+          <path d="M556 430 H636 Q636 466 596 466 Q556 466 556 430Z" fill="#fff" stroke="#c9d6cf" stroke-width="3"/>
+          <rect id="flushBtn" x="585" y="378" width="16" height="8" rx="3" fill="#2186D2" class="clickable"/>
+
+          <!-- Niño sobre un banquito junto al lavabo -->
+          <rect x="230" y="424" width="56" height="12" rx="4" fill="#C98A4B"/>
+          <rect x="236" y="436" width="8" height="26" fill="#A86D33"/><rect x="272" y="436" width="8" height="26" fill="#A86D33"/>
+          <g id="kid" transform="translate(258,294)">
+            <rect x="-18" y="40" width="36" height="58" rx="14" fill="#9B8AFB"/>
+            <rect x="-14" y="94" width="11" height="36" rx="5" fill="#173A2A"/>
+            <rect x="3" y="94" width="11" height="36" rx="5" fill="#173A2A"/>
+            <circle cx="0" cy="20" r="24" fill="#f2c39b"/>
+            <path d="M-24 14 Q0 -16 24 14 Q12 2 0 4 Q-12 2 -24 14Z" fill="#5a3a22"/>
+            <circle cx="-8" cy="22" r="3" fill="#173A2A"/><circle cx="8" cy="22" r="3" fill="#173A2A"/>
+            <path d="M-7 32 Q0 38 7 32" stroke="#173A2A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <g id="kidArm" transform="rotate(70 12 52)"><rect x="8" y="46" width="62" height="11" rx="5" fill="#f2c39b"/><circle cx="68" cy="51" r="7" fill="#f2c39b"/></g>
+          </g>
+          <g id="kidBubble" opacity="0">
+            <rect x="120" y="226" width="170" height="40" rx="14" fill="#fff" stroke="#E3EBE4" stroke-width="2"/>
+            <text x="205" y="252" text-anchor="middle" class="svgSmall" id="kidSays">¡A lavarme!</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="panel">
+        <div class="meters">
+          <div class="meter"><span class="label">Flujo ahora</span><span class="value" id="flowNow">0.0</span><span class="unit">L/min</span></div>
+          <div class="meter"><span class="label">Agua de hoy</span><span class="value" id="litersToday">0</span><span class="unit">litros</span></div>
+          <div class="meter"><span class="label">Costo aprox.</span><span class="value" id="waterCost">$0.00</span><span class="unit">hoy</span></div>
+        </div>
+        <div class="actions">
+          <button class="action" id="btnSink"><span class="ic">🚰</span><span>Llave del lavabo</span><small>6 L/min</small></button>
+          <button class="action" id="btnShower"><span class="ic">🚿</span><span>Regadera</span><small>10 L/min</small></button>
+          <button class="action" id="btnFlush"><span class="ic">🚽</span><span>Jalar escusado</span><small>6 L</small></button>
+          <button class="action warn" id="btnLeak"><span class="ic">💧</span><span>Simular fuga</span><small>0.5 L/min</small></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= LUZ ======================= -->
+    <section id="luz" class="scene">
+      <div class="stage">
+        <svg viewBox="0 0 800 520" class="art" aria-label="Casa con aparatos eléctricos y medidor de energía">
+          <rect width="800" height="520" fill="#FEF3D6"/>
+          <rect y="470" width="800" height="50" fill="#C98A4B"/>
+          <rect y="462" width="800" height="12" fill="#35C46B"/>
+          <polygon points="100,170 400,50 700,170" fill="#7B69E3"/>
+          <rect x="120" y="165" width="560" height="300" fill="#FFFDF7" stroke="#E3D3BF" stroke-width="4"/>
+          <line x1="400" y1="165" x2="400" y2="465" stroke="#E3D3BF" stroke-width="4"/>
+          <line x1="120" y1="320" x2="680" y2="320" stroke="#E3D3BF" stroke-width="4"/>
+
+          <!-- Cableado -->
+          <path id="wire" d="M70 260 H120 M120 240 H660 M260 240 V300 M520 240 V300 M260 400 V440 M520 400 V440 M160 240 V200" fill="none" stroke="#d8cbb6" stroke-width="6"/>
+          <path id="wireFlow" d="M70 260 H120 M120 240 H660 M260 240 V300 M520 240 V300 M260 400 V440 M520 400 V440 M160 240 V200" fill="none" stroke="#FFC23D" stroke-width="4" stroke-dasharray="8 12" class="flow"/>
+
+          <!-- Medidor -->
+          <g transform="translate(20,210)">
+            <rect x="0" y="0" width="70" height="100" rx="10" fill="#173A2A"/>
+            <rect x="8" y="10" width="54" height="30" rx="5" fill="#0f2a1e"/>
+            <text x="35" y="31" text-anchor="middle" class="lcd" id="lcdP">0</text>
+            <circle id="ledP" cx="35" cy="62" r="7" fill="#35C46B"/>
+            <text x="35" y="88" text-anchor="middle" class="svgSmall light">Watts</text>
+            <text x="35" y="122" text-anchor="middle" class="svgSmall">Medidor</text>
+          </g>
+
+          <!-- Foco sala -->
+          <g class="appliance clickable" data-app="foco" tabindex="0" role="button" aria-label="Foco">
+            <line x1="160" y1="200" x2="160" y2="215" stroke="#8C9A92" stroke-width="3"/>
+            <circle class="glow" cx="160" cy="232" r="38" fill="#FFC23D" opacity="0"/>
+            <circle class="bulb" cx="160" cy="230" r="16" fill="#e8e1cf"/>
+            <rect x="153" y="244" width="14" height="10" rx="3" fill="#8C9A92"/>
+          </g>
+          <!-- Tele -->
+          <g class="appliance clickable" data-app="tele" tabindex="0" role="button" aria-label="Televisión">
+            <rect x="210" y="255" width="110" height="62" rx="6" fill="#173A2A"/>
+            <rect class="screen" x="216" y="261" width="98" height="50" rx="4" fill="#2b4a3b"/>
+            <rect x="255" y="317" width="20" height="4" fill="#173A2A"/>
+            <circle class="standby" cx="312" cy="314" r="2.5" fill="#FF7B4A"/>
+          </g>
+          <text x="260" y="300" text-anchor="middle" class="svgSmall">Sala</text>
+          <!-- Aire acondicionado -->
+          <g class="appliance clickable" data-app="aire" tabindex="0" role="button" aria-label="Aire acondicionado">
+            <rect x="440" y="190" width="150" height="40" rx="10" fill="#ffffff" stroke="#c9d6cf" stroke-width="3"/>
+            <path class="vent" d="M455 222 H575" stroke="#9AA8A0" stroke-width="3"/>
+            <g class="breeze" opacity="0"><path d="M470 240 q10 10 0 20 M510 240 q10 10 0 20 M550 240 q10 10 0 20" stroke="#3DA8F5" stroke-width="3" fill="none"/></g>
+          </g>
+          <text x="560" y="300" text-anchor="middle" class="svgSmall">Recámara</text>
+          <!-- Refri (siempre encendido) -->
+          <g class="appliance" data-app="refri">
+            <rect x="150" y="340" width="70" height="120" rx="8" fill="#e6ece8" stroke="#c9d6cf" stroke-width="3"/>
+            <line x1="150" y1="385" x2="220" y2="385" stroke="#c9d6cf" stroke-width="3"/>
+            <rect x="205" y="352" width="5" height="20" rx="2" fill="#8C9A92"/>
+            <rect x="205" y="396" width="5" height="26" rx="2" fill="#8C9A92"/>
+            <circle class="pulse" cx="185" cy="448" r="4" fill="#35C46B"/>
+          </g>
+          <!-- Microondas -->
+          <g class="appliance clickable" data-app="micro" tabindex="0" role="button" aria-label="Microondas">
+            <rect x="250" y="360" width="100" height="56" rx="8" fill="#173A2A"/>
+            <rect class="screen" x="258" y="368" width="64" height="40" rx="4" fill="#2b4a3b"/>
+            <circle cx="336" cy="380" r="4" fill="#9AA8A0"/><circle cx="336" cy="396" r="4" fill="#9AA8A0"/>
+          </g>
+          <text x="260" y="450" text-anchor="middle" class="svgSmall">Cocina</text>
+          <!-- Lavadora -->
+          <g class="appliance clickable" data-app="lavadora" tabindex="0" role="button" aria-label="Lavadora">
+            <rect x="470" y="345" width="90" height="110" rx="10" fill="#ffffff" stroke="#c9d6cf" stroke-width="3"/>
+            <circle cx="515" cy="410" r="30" fill="#E0EFFB" stroke="#9AA8A0" stroke-width="4"/>
+            <g class="drum"><path d="M500 410 a15 15 0 0 1 30 0" stroke="#3DA8F5" stroke-width="5" fill="none"/></g>
+          </g>
+          <!-- Cargador -->
+          <g class="appliance clickable" data-app="cargador" tabindex="0" role="button" aria-label="Cargador">
+            <rect x="600" y="410" width="22" height="28" rx="4" fill="#ffffff" stroke="#9AA8A0" stroke-width="3"/>
+            <path d="M611 410 V385 Q611 370 630 370" stroke="#173A2A" stroke-width="3" fill="none"/>
+            <circle class="led" cx="611" cy="430" r="3" fill="#9AA8A0"/>
+          </g>
+          <text x="560" y="450" text-anchor="middle" class="svgSmall">Lavado</text>
+        </svg>
+      </div>
+
+      <div class="panel">
+        <div class="meters">
+          <div class="meter"><span class="label">Consumo ahora</span><span class="value" id="wattsNow">0</span><span class="unit">W</span></div>
+          <div class="meter"><span class="label">Luz de hoy</span><span class="value" id="kwhToday">0.00</span><span class="unit">kWh</span></div>
+          <div class="meter"><span class="label">CO₂ de hoy</span><span class="value" id="co2Today">0.0</span><span class="unit">kg</span></div>
+        </div>
+        <div class="actions" id="appButtons"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <button class="btn ghost" id="btnSeed">Generar semana de ejemplo</button>
+    <button class="btn ghost" id="btnReset">Reiniciar día</button>
+    <p>Los datos se envían a la app PlanetGo en tiempo real (Firestore · <code>devices/&lt;código&gt;</code>).</p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

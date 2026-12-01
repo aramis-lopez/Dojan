@@ -1,0 +1,10 @@
+0 Baterias
+1 Biologicos
+2 Carton
+3 Ropa
+4 Vidrio
+5 Metal
+6 Papel
+7 Plastico
+8 Zapatos
+9 Basura

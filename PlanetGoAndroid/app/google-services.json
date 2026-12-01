@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "840584817060",
+    "project_id": "planetgo-7aa88",
+    "storage_bucket": "planetgo-7aa88.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:840584817060:android:a01455be18ba4d3f7e7931",
+        "android_client_info": {
+          "package_name": "com.EcoBit.PlanetGo"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "840584817060-cadldprjf8kd8sjcr7ml9242sonktgcv.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.EcoBit.PlanetGo",
+            "certificate_hash": "a2d7dab32cbd1e7a83092e35715569f0b273a6de"
+          }
+        },
+        {
+          "client_id": "840584817060-5oes86s13p89pdg6v4fns230ttekk7i5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCRZredL95YBHqEKQRxYiyYrh8B3upQc74"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "840584817060-5oes86s13p89pdg6v4fns230ttekk7i5.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "840584817060-bue5fhluucm3on9r1eno4aeiqpdde2gn.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.EcoBit.PlanetGo"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
