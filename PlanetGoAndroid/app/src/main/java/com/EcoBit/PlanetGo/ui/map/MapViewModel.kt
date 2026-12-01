@@ -1,10 +1,13 @@
 package com.EcoBit.PlanetGo.ui.map
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.EcoBit.PlanetGo.data.environment.EnvironmentalRepository
+import com.EcoBit.PlanetGo.data.environment.LiveClimateRepository
 import com.EcoBit.PlanetGo.data.environment.MexicoStates
 import com.EcoBit.PlanetGo.data.environment.MockEnvironmentalRepository
+import com.EcoBit.PlanetGo.data.environment.OpenMeteoWarmingSource
 import com.EcoBit.PlanetGo.data.environment.StateEnvironmentalData
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,11 +44,13 @@ data class MapUiState(
 
 /**
  * Estado de la pantalla del mapa 3D. No sabe nada de la escena 3D: solo datos, filtro y selección.
- * Para usar datos reales, pásale otra implementación de [EnvironmentalRepository].
+ * El calentamiento viene de Open-Meteo (ERA5); el resto sigue siendo de ejemplo hasta conectar
+ * otras fuentes en [LiveClimateRepository].
  */
-class MapViewModel(
-    private val repository: EnvironmentalRepository = MockEnvironmentalRepository(),
-) : ViewModel() {
+class MapViewModel(app: Application) : AndroidViewModel(app) {
+
+    private val repository: EnvironmentalRepository =
+        LiveClimateRepository(MockEnvironmentalRepository(), OpenMeteoWarmingSource(app))
 
     private val _ui = MutableStateFlow(MapUiState())
     val ui: StateFlow<MapUiState> = _ui.asStateFlow()

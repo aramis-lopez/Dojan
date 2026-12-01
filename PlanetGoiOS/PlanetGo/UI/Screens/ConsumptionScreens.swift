@@ -273,7 +273,7 @@ private struct AddReceiptSheet: View {
     }
 }
 
-/// Plan Premium ($145/mes). En la demo se activa sin cobro.
+/// Plan Premium ($143.03/mes). En la demo se activa sin cobro.
 struct PremiumScreen: View {
     @Environment(AppModel.self) private var model
     @State private var confirm = false
@@ -298,7 +298,7 @@ struct PremiumScreen: View {
             if premium {
                 GameButton("Ver mi semana", style: .premium) { model.path.removeLast(); model.path.append(.week) }
             } else {
-                HStack(alignment: .lastTextBaseline, spacing: 4) { Text("$145").pgTitle(26); Text("/ al mes").pgBody(16, color: PG.inkSoft) }.padding(.bottom, 12)
+                HStack(alignment: .lastTextBaseline, spacing: 4) { Text("$143.03").pgTitle(26); Text("/ al mes").pgBody(16, color: PG.inkSoft) }.padding(.bottom, 12)
                 GameButton("Quiero Premium", style: .premium) { confirm = true }
                 Button("Ahora no, gracias") { model.path.removeLast() }.font(PGFont.bold()).foregroundStyle(PG.inkSoft).padding(14)
             }

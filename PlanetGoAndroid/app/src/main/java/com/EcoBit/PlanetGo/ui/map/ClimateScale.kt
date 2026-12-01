@@ -25,6 +25,7 @@ object ClimateScale {
     private val es = Locale.forLanguageTag("es-MX")
 
     private val Warm1 = Color(0xFFFCD38D)
+    private val Cooler = Color(0xFF8EC3EC)
     private val Warm2 = Color(0xFFF79A4E)
     private val Warm3 = Color(0xFFE5533A)
     private val Warm4 = Color(0xFFA81E2D)
@@ -57,8 +58,9 @@ object ClimateScale {
 
     fun legend(metric: MapMetric): List<LegendBand> = when (metric) {
         MapMetric.WARMING -> listOf(
-            LegendBand("hasta +0.9°", Warm1), LegendBand("+1.0 a +1.2°", Warm2),
-            LegendBand("+1.3 a +1.5°", Warm3), LegendBand("más de +1.5°", Warm4),
+            LegendBand("más fresco", Cooler), LegendBand("0 a +0.5°", Warm1),
+            LegendBand("+0.5 a +1°", Warm2), LegendBand("+1 a +1.5°", Warm3),
+            LegendBand("más de +1.5°", Warm4),
         )
         MapMetric.EMISSIONS -> listOf(
             LegendBand("menos de 2.5 t", Co2Low), LegendBand("2.5 a 4 t", Co2Mid),
@@ -71,9 +73,11 @@ object ClimateScale {
         )
     }
 
+    // Rangos pensados para los datos reales (ERA5): de −0.7 °C a +2.3 °C en las capitales.
     fun warmingColor(a: Double) = when {
-        a < 0.95 -> Warm1
-        a < 1.25 -> Warm2
+        a < 0.0 -> Cooler
+        a < 0.5 -> Warm1
+        a < 1.0 -> Warm2
         a <= 1.5 -> Warm3
         else -> Warm4
     }
@@ -117,7 +121,8 @@ object ClimateScale {
     fun height(d: StateEnvironmentalData?, metric: MapMetric): Float {
         if (d == null) return 0.03f
         return when (metric) {
-            MapMetric.WARMING -> d.tempAnomalyC / 2.0
+            // −0.75 °C queda casi plano y +2.5 °C llega arriba.
+            MapMetric.WARMING -> (d.tempAnomalyC + 0.75) / 3.25
             MapMetric.EMISSIONS -> d.co2PerCapitaT / 10.0
             MapMetric.RISK -> d.riskLevel / 4.0 * 0.8
             MapMetric.AIR_QUALITY -> d.aqi / 200.0
@@ -125,7 +130,17 @@ object ClimateScale {
     }
 
     fun formatTemp(t: Double) = "${t.roundToInt()}°C"
-    fun formatAnomaly(a: Double) = String.format(es, "+%.1f °C", a)
+    fun formatAnomaly(a: Double) = String.format(es, "%+.1f °C", a)
+
+    private fun warmerWord(a: Double) = if (a >= 0) "más caliente" else "más fresco"
+
+    /** "dic 2025 – nov 2026" para los datos reales de calentamiento. */
+    fun warmingPeriod(d: StateEnvironmentalData): String? {
+        val from = d.warmingFrom ?: return null
+        val to = d.warmingTo ?: return null
+        fun m(x: java.time.LocalDate) = "${x.month.getDisplayName(java.time.format.TextStyle.SHORT, es).trimEnd('.')} ${x.year}"
+        return "${m(from)} – ${m(to)}"
+    }
     fun formatTons(t: Double) = String.format(es, "%.1f t", t)
 
     /** Texto del globo sobre el estado tocado. */
@@ -138,7 +153,10 @@ object ClimateScale {
 
     /** Dato principal de la tarjeta según el modo. */
     fun headline(d: StateEnvironmentalData, metric: MapMetric): Pair<String, String> = when (metric) {
-        MapMetric.WARMING -> formatAnomaly(d.tempAnomalyC) to "más caliente que el promedio 1991–2020"
+        MapMetric.WARMING -> formatAnomaly(d.tempAnomalyC) to (
+            "${warmerWord(d.tempAnomalyC)} que el promedio 1991–2020 · " +
+                (warmingPeriod(d)?.let { "en ${d.capital}, $it" } ?: "dato de ejemplo")
+            )
         MapMetric.EMISSIONS -> formatTons(d.co2PerCapitaT) to "de CO₂ por persona al año · sobre todo ${d.mainEmissionSource.label.lowercase(es)}"
         MapMetric.RISK -> d.mainRisk.label to "riesgo ${riskLevelLabel(d.riskLevel)} con el cambio climático"
         MapMetric.AIR_QUALITY -> "ICA ${d.aqi}" to "calidad del aire ${aqiCategory(d.aqi).lowercase(es)} · ${d.mainPollutant.label}"
@@ -146,9 +164,17 @@ object ClimateScale {
 
     /** Qué significa para la familia, en palabras sencillas. */
     fun meaning(d: StateEnvironmentalData, metric: MapMetric, kid: Boolean, nationalCo2: Double): String = when (metric) {
-        MapMetric.WARMING ->
-            if (kid) "¡${d.name} está más calientito que cuando tus papás eran niños! Apagar luces y ahorrar agua ayuda a enfriar el planeta."
-            else "El último año, ${d.name} estuvo ${formatAnomaly(d.tempAnomalyC)} más caliente que su promedio. Eso trae más sequías, calor extremo y lluvias fuertes. Bajar el CO₂ de tu casa ayuda a frenarlo."
+        MapMetric.WARMING -> {
+            val a = d.tempAnomalyC
+            when {
+                kid && a >= 0.3 -> "¡${d.name} está más calientito que cuando tus papás eran niños! Apagar luces y ahorrar agua ayuda a enfriar el planeta."
+                kid -> "Este año ${d.name} estuvo parecido a como era antes, pero el planeta sí se está calentando. ¡Apagar luces ayuda!"
+                a >= 0 -> "En los últimos 12 meses, ${d.capital} estuvo ${formatAnomaly(a)} ${warmerWord(a)} que su promedio de 1991–2020. " +
+                    "Eso trae más sequías, calor extremo y lluvias fuertes. Bajar el CO₂ de tu casa ayuda a frenarlo."
+                else -> "En los últimos 12 meses, ${d.capital} estuvo ${formatAnomaly(a)} respecto a su promedio de 1991–2020. " +
+                    "Un año fresco no cambia la tendencia: México y el planeta se siguen calentando."
+            }
+        }
         MapMetric.EMISSIONS -> {
             val vs = if (d.co2PerCapitaT > nationalCo2) "más" else "menos"
             if (kid) "En ${d.name} se suelta mucho gas invisible que calienta el planeta, sobre todo por ${d.mainEmissionSource.label.lowercase(es)}. ¡Caminar, usar bici y apagar aparatos lo reduce!"

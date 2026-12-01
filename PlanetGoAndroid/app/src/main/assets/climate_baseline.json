@@ -1,0 +1,199 @@
+{
+ "source": "ERA5 (Copernicus) vía Open-Meteo Historical Weather API, CC BY 4.0",
+ "variable": "temperature_2m_mean",
+ "period": "1991-2020",
+ "states": {
+  "Aguascalientes": {
+   "lat": 21.88,
+   "lon": -102.29,
+   "mean": 18.36,
+   "days": 10958
+  },
+  "Baja_California": {
+   "lat": 32.62,
+   "lon": -115.45,
+   "mean": 24.8,
+   "days": 10958
+  },
+  "Baja_California_Sur": {
+   "lat": 24.14,
+   "lon": -110.31,
+   "mean": 24.61,
+   "days": 10958
+  },
+  "Campeche": {
+   "lat": 19.85,
+   "lon": -90.53,
+   "mean": 27.03,
+   "days": 10958
+  },
+  "Coahuila": {
+   "lat": 25.42,
+   "lon": -101.0,
+   "mean": 18.09,
+   "days": 10958
+  },
+  "Colima": {
+   "lat": 19.24,
+   "lon": -103.72,
+   "mean": 23.38,
+   "days": 10958
+  },
+  "Chiapas": {
+   "lat": 16.75,
+   "lon": -93.12,
+   "mean": 24.05,
+   "days": 10958
+  },
+  "Chihuahua": {
+   "lat": 28.63,
+   "lon": -106.07,
+   "mean": 19.07,
+   "days": 10958
+  },
+  "CDMX": {
+   "lat": 19.43,
+   "lon": -99.13,
+   "mean": 15.69,
+   "days": 10958
+  },
+  "Durango": {
+   "lat": 24.02,
+   "lon": -104.66,
+   "mean": 17.11,
+   "days": 10958
+  },
+  "Guanajuato": {
+   "lat": 21.02,
+   "lon": -101.26,
+   "mean": 17.77,
+   "days": 10958
+  },
+  "Guerrero": {
+   "lat": 17.55,
+   "lon": -99.5,
+   "mean": 21.77,
+   "days": 10958
+  },
+  "Hidalgo": {
+   "lat": 20.12,
+   "lon": -98.73,
+   "mean": 13.9,
+   "days": 10958
+  },
+  "Jalisco": {
+   "lat": 20.67,
+   "lon": -103.35,
+   "mean": 20.42,
+   "days": 10958
+  },
+  "Estado_de_Mexico": {
+   "lat": 19.29,
+   "lon": -99.66,
+   "mean": 13.03,
+   "days": 10958
+  },
+  "Michoacan": {
+   "lat": 19.7,
+   "lon": -101.19,
+   "mean": 17.54,
+   "days": 10958
+  },
+  "Morelos": {
+   "lat": 18.92,
+   "lon": -99.23,
+   "mean": 19.29,
+   "days": 10958
+  },
+  "Nayarit": {
+   "lat": 21.5,
+   "lon": -104.89,
+   "mean": 21.37,
+   "days": 10958
+  },
+  "Nuevo_Leon": {
+   "lat": 25.69,
+   "lon": -100.32,
+   "mean": 21.51,
+   "days": 10958
+  },
+  "Oaxaca": {
+   "lat": 17.07,
+   "lon": -96.73,
+   "mean": 18.91,
+   "days": 10958
+  },
+  "Puebla": {
+   "lat": 19.04,
+   "lon": -98.21,
+   "mean": 16.62,
+   "days": 10958
+  },
+  "Queretaro": {
+   "lat": 20.59,
+   "lon": -100.39,
+   "mean": 18.29,
+   "days": 10958
+  },
+  "Quintana_Roo": {
+   "lat": 18.5,
+   "lon": -88.3,
+   "mean": 25.93,
+   "days": 10958
+  },
+  "San_Luis_Potosi": {
+   "lat": 22.15,
+   "lon": -100.98,
+   "mean": 17.31,
+   "days": 10958
+  },
+  "Sinaloa": {
+   "lat": 24.81,
+   "lon": -107.39,
+   "mean": 24.88,
+   "days": 10958
+  },
+  "Sonora": {
+   "lat": 29.07,
+   "lon": -110.96,
+   "mean": 24.39,
+   "days": 10958
+  },
+  "Tabasco": {
+   "lat": 17.99,
+   "lon": -92.93,
+   "mean": 26.29,
+   "days": 10958
+  },
+  "Tamaulipas": {
+   "lat": 23.74,
+   "lon": -99.15,
+   "mean": 23.0,
+   "days": 10958
+  },
+  "Tlaxcala": {
+   "lat": 19.32,
+   "lon": -98.24,
+   "mean": 15.6,
+   "days": 10958
+  },
+  "Veracruz": {
+   "lat": 19.54,
+   "lon": -96.91,
+   "mean": 17.81,
+   "days": 10958
+  },
+  "Yucatan": {
+   "lat": 20.97,
+   "lon": -89.62,
+   "mean": 26.49,
+   "days": 10958
+  },
+  "Zacatecas": {
+   "lat": 22.77,
+   "lon": -102.58,
+   "mean": 14.65,
+   "days": 10958
+  }
+ }
+}

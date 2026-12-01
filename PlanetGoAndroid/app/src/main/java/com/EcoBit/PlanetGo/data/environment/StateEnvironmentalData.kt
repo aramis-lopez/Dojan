@@ -71,7 +71,12 @@ data class StateEnvironmentalData(
     /** Nivel del riesgo principal: 1 bajo · 2 medio · 3 alto · 4 muy alto. */
     val riskLevel: Int,
     val updatedAt: Long,
-)
+    /** Periodo real usado para [tempAnomalyC] (ERA5 vía Open-Meteo); null = dato de ejemplo. */
+    val warmingFrom: java.time.LocalDate? = null,
+    val warmingTo: java.time.LocalDate? = null,
+) {
+    val warmingIsReal: Boolean get() = warmingFrom != null && warmingTo != null
+}
 
 object MexicoStates {
 

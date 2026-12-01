@@ -201,7 +201,7 @@ fun Mexico3DMapScreen(
                 )
             }
             AnimatedVisibility(visible = ui.selected == null, enter = fadeIn(), exit = fadeOut()) {
-                Legend(ui.metric, kid)
+                Legend(ui.metric, kid, warmingPeriod = ui.states.firstOrNull { it.warmingIsReal }?.let(ClimateScale::warmingPeriod))
             }
             AnimatedVisibility(
                 visible = ui.selected != null,
@@ -324,7 +324,7 @@ private fun MetricSelector(metric: MapMetric, onChange: (MapMetric) -> Unit, mod
 }
 
 @Composable
-private fun Legend(metric: MapMetric, kid: Boolean) {
+private fun Legend(metric: MapMetric, kid: Boolean, warmingPeriod: String?) {
     Surface(shape = RoundedCornerShape(14.dp), color = Color(0xF2FFFDF8), shadowElevation = 4.dp) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(ClimateScale.title(metric), style = PGType.Caption.copy(color = PG.Ink))
@@ -343,7 +343,12 @@ private fun Legend(metric: MapMetric, kid: Boolean) {
                 }
             }
             Text(
-                if (kid) "Toca un estado para ver cómo puedes ayudar" else "Toca un estado para ver qué hacer · Datos de ejemplo",
+                when {
+                    metric == MapMetric.WARMING && warmingPeriod != null ->
+                        "Datos reales ERA5 (Open-Meteo) en cada capital · $warmingPeriod"
+                    kid -> "Toca un estado para ver cómo puedes ayudar"
+                    else -> "Toca un estado para ver qué hacer · Datos de ejemplo"
+                },
                 style = PGType.Caption.copy(fontSize = 11.sp, color = PG.Muted),
             )
         }
