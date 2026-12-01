@@ -48,7 +48,7 @@ import com.EcoBit.PlanetGo.ui.mascot.BroteMood
 import com.EcoBit.PlanetGo.ui.theme.PG
 import com.EcoBit.PlanetGo.ui.theme.PGType
 
-/** Plan Premium ($99/mes). En la demo se activa sin cobro. */
+/** Plan Premium ($143.03/mes). En la demo se activa sin cobro. */
 @Composable
 fun PremiumScreen(vm: AppViewModel, nav: NavController) {
     val family by vm.family.collectAsStateWithLifecycle()
@@ -72,7 +72,7 @@ fun PremiumScreen(vm: AppViewModel, nav: NavController) {
         }
         if (!premium) {
             Row(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 12.dp), verticalAlignment = Alignment.Bottom) {
-                Text("$99", style = PGType.Title)
+                Text("$143.03", style = PGType.Title)
                 Text(" / al mes", style = PGType.Body.copy(color = PG.InkSoft), modifier = Modifier.padding(bottom = 3.dp))
             }
             GameButton("Quiero Premium", style = ButtonStyle.Premium) { confirm = true }

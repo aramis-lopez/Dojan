@@ -35,6 +35,10 @@ import com.EcoBit.PlanetGo.AppViewModel
 import com.EcoBit.PlanetGo.data.AuthState
 import com.EcoBit.PlanetGo.ui.components.BottomBar
 import com.EcoBit.PlanetGo.ui.components.Tab
+import com.EcoBit.PlanetGo.data.Footprint
+import com.EcoBit.PlanetGo.ui.map.ClimateLinks
+import com.EcoBit.PlanetGo.ui.map.Mexico3DMapScreen
+import java.time.YearMonth
 import com.EcoBit.PlanetGo.ui.mascot.Brote
 import com.EcoBit.PlanetGo.ui.mascot.BroteMood
 import com.EcoBit.PlanetGo.ui.screens.AccountScreen
@@ -160,5 +164,32 @@ private fun MainNav(vm: AppViewModel, onSwitchProfile: () -> Unit) {
         composable("premium") { PremiumScreen(vm, nav) }
         composable("week") { WeekScreen(vm, nav) }
         composable("coupon") { CouponScreen(vm, nav) }
+        composable("mapa") {
+            val profile by vm.profile.collectAsStateWithLifecycle()
+            val family by vm.family.collectAsStateWithLifecycle()
+            val receipts by vm.receipts.collectAsStateWithLifecycle()
+            val events by vm.events.collectAsStateWithLifecycle()
+            val kid = profile?.isKid == true
+            // Huella del hogar en t CO₂ por persona al año (misma cuenta que la pantalla de Consumos).
+            val householdTons = family?.takeUnless { kid }?.let { f ->
+                val month = Footprint.forMonth(YearMonth.now(), receipts, f.quiz, vm.content.factors)
+                val persons = f.quiz["personas"]?.toIntOrNull()?.coerceAtLeast(1) ?: 3
+                month.total * 12 / persons / 1000.0
+            }
+            Mexico3DMapScreen(
+                onBack = { nav.popBackStack() },
+                kid = kid,
+                links = ClimateLinks(
+                    tipsFor = { topic -> vm.content.tips.filter { it.topic == topic } },
+                    householdTonsPerPerson = householdTons,
+                    upcomingEvents = events.filter { it.date >= vm.today },
+                    chatEnabled = !kid || family?.kidsChatEnabled != false,
+                    onLearn = { topic -> nav.navigate("path/$topic") },
+                    onAsk = { q -> nav.navigate("chat?q=" + Uri.encode(q)) },
+                    onMyFootprint = if (kid) null else ({ nav.navigate("consumos") }),
+                    onEvents = { nav.popBackStack() },
+                ),
+            )
+        }
     }
 }

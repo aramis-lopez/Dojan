@@ -80,6 +80,9 @@ dependencies {
     // Códigos QR de cupones
     implementation(libs.zxing.core)
 
+    // Mapa ambiental 3D de México (Filament vía SceneView)
+    implementation(libs.sceneview)
+
     testImplementation(libs.junit)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
