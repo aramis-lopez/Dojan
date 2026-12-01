@@ -5,6 +5,7 @@
 .gradle/
 .kotlin/
 build/
+build.nosync/
 local.properties
 .idea/
 *.iml

@@ -338,7 +338,7 @@ private fun ConnectCard(code: String, requested: Boolean, onRequest: () -> Unit)
         Spacer(Modifier.height(14.dp))
         Text("Código de tu casa", style = PGType.Caption)
         Text(code.ifBlank { "------" }, style = PGType.Display.copy(fontSize = 34.sp, letterSpacing = 6.sp, color = PG.WaterDark))
-        Text("Para la demostración, escribe este código en el simulador web de PlanetGo y verás aquí tu consumo en vivo.", style = PGType.Caption, textAlign = TextAlign.Start)
+        Text("Para la demostración, escribe este código en el simulador web planetgo-sensores.vercel.app y verás aquí tu consumo en vivo.", style = PGType.Caption, textAlign = TextAlign.Start)
         if (!requested) {
             Spacer(Modifier.height(12.dp))
             GameButton("Pedir mis medidores", style = ButtonStyle.Water, onClick = onRequest)

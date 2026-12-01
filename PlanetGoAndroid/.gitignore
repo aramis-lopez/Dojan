@@ -29,6 +29,7 @@ replay_pid*
 # Gradle / Android
 .gradle/
 build/
+build.nosync/
 local.properties
 .idea/
 *.iml
