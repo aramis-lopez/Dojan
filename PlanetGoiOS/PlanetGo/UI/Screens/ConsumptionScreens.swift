@@ -543,7 +543,7 @@ private struct ConnectCard: View {
             }
             Text("Código de tu casa").pgCaption().padding(.top, 14)
             Text(code.isEmpty ? "------" : code).font(PGFont.title(34)).tracking(6).foregroundStyle(PG.waterDark)
-            Text("Para la demostración, escribe este código en el simulador web de PlanetGo y verás aquí tu consumo en vivo.").pgCaption()
+            Text("Para la demostración, escribe este código en el simulador web planetgo-sensores.vercel.app y verás aquí tu consumo en vivo.").pgCaption()
             if !requested { GameButton("Pedir mis medidores", style: .water, action: onRequest).padding(.top, 12) }
         }
     }

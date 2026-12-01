@@ -34,9 +34,11 @@ Todo funciona también en **modo demo** (“Explorar sin cuenta”), guardado en
 3. **iOS** ✅ ya configurado: app iOS `com.EcoBit.PlanetGo` registrada, `PlanetGoiOS/PlanetGo/GoogleService-Info.plist` incluido y `GOOGLE_REVERSED_CLIENT_ID` puesto en el proyecto. (Ojo: iOS usa `GoogleService-Info.plist`, no `google-services.json`.)
 4. **Firestore Database**: créala y publica las reglas de `shared/firestore.rules`.
 5. **Firebase AI Logic**: actívalo con la *Gemini Developer API* (plan gratuito). Los modelos se prueban en orden en `BroteAI` (`gemini-3.6-flash`, `gemini-3.5-flash`, `gemini-2.5-flash`); cambia la lista si tu proyecto usa otro.
-6. **Simulador web**: agrega una app Web en el mismo proyecto y copia `apiKey` y `appId` en `PlanetGoSensores/firebase-config.js`.
+6. **Simulador web**: ✅ configurado (app web "PlanetGo Sensores" en Firebase; sus claves ya están en `PlanetGoSensores/firebase-config.js`).
 
 ## Simulador de sensores (Vercel)
+
+Publicado en **https://planetgo-sensores.vercel.app** (proyecto `planetgo-sensores` en Vercel).
 
 ```bash
 cd PlanetGoSensores && npx vercel --prod
