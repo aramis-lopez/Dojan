@@ -145,6 +145,9 @@ private fun LessonPlayer(vm: AppViewModel, nav: NavController, lesson: Lesson, n
     var index by remember { mutableIntStateOf(0) }
     var checked by remember { mutableStateOf(false) }
     var correct by remember { mutableStateOf(false) }
+    var feedbackCorrect by remember { mutableStateOf(false) }
+    var feedbackTitle by remember { mutableStateOf("") }
+    var feedbackExplain by remember { mutableStateOf("") }
     var correctCount by remember { mutableIntStateOf(0) }
     var answer by remember { mutableStateOf<Any?>(null) }
     var coach by remember { mutableStateOf<String?>(null) }
@@ -158,6 +161,9 @@ private fun LessonPlayer(vm: AppViewModel, nav: NavController, lesson: Lesson, n
 
     fun check(isCorrect: Boolean) {
         correct = isCorrect
+        feedbackCorrect = isCorrect
+        feedbackTitle = if (isCorrect) listOf("¡Excelente!", "¡Correcto!", "¡Muy bien!").random() else "¡Buen intento!"
+        feedbackExplain = (if (isCorrect) "" else correctAnswerText(ex)) + ex.explain
         checked = true
         if (isCorrect) correctCount++
         haptics.performHapticFeedback(if (isCorrect) HapticFeedbackType.LongPress else HapticFeedbackType.TextHandleMove)
@@ -218,9 +224,7 @@ private fun LessonPlayer(vm: AppViewModel, nav: NavController, lesson: Lesson, n
         }
         BroteCoach(coach != null, coach.orEmpty(), Modifier.align(Alignment.BottomStart).padding(bottom = 96.dp))
         Box(Modifier.align(Alignment.BottomCenter)) {
-            val title = if (correct) listOf("¡Excelente!", "¡Correcto!", "¡Muy bien!").random() else "¡Buen intento!"
-            val explain = if (correct) ex.explain else correctAnswerText(ex) + ex.explain
-            FeedbackPanel(checked, correct, title, explain, ::next)
+            FeedbackPanel(checked, feedbackCorrect, feedbackTitle, feedbackExplain, ::next)
         }
     }
 
