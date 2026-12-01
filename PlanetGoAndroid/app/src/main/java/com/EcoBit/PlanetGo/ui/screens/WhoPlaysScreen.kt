@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -85,9 +86,9 @@ fun WhoPlaysScreen(vm: AppViewModel, onPicked: () -> Unit) {
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             if (p != null) {
-                                Avatar(p.name, p.colorIndex, 96.dp)
+                                Avatar(p.name, p.colorIndex, 96.dp, avatar = p.avatar)
                                 Spacer(Modifier.height(8.dp))
-                                Text(p.name, style = PGType.BodyBold)
+                                Text(p.name, style = PGType.BodyBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 3, modifier = Modifier.widthIn(max = 150.dp))
                             } else {
                                 Box(Modifier.size(96.dp).clip(CircleShape).background(Color.White).border(2.dp, PG.Line, CircleShape), contentAlignment = Alignment.Center) {
                                     Icon(Icons.Rounded.Add, "Añadir", tint = PG.Muted, modifier = Modifier.size(40.dp))
@@ -115,6 +116,6 @@ fun WhoPlaysScreen(vm: AppViewModel, onPicked: () -> Unit) {
         }
     }
     if (adding) {
-        KidDialog(onDismiss = { adding = false }) { name, age -> vm.addKid(name, age); adding = false }
+        KidDialog(onDismiss = { adding = false }) { name, age, _ -> vm.addKid(name, age); adding = false }
     }
 }

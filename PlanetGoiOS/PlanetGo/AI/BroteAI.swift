@@ -13,8 +13,9 @@ struct BroteContext {
     let premium: Bool
 }
 
-struct AiTip: Hashable { let title: String; let detail: String; let pesosMes: Int; let kgMes: Double }
-struct AiAnalysis { let summary: String; let tips: [AiTip] }
+/// Recomendación: qué hacer, por qué aplica a esta casa y cómo hacerlo.
+struct AiTip: Hashable { let title: String; let detail: String; let pesosMes: Int; let kgMes: Double; var why: String = "" }
+struct AiAnalysis { let summary: String; let tips: [AiTip]; var highlights: [String] = [] }
 struct AiReceipt { let type: String; let amount: Double; let quantity: Double; let bimonthly: Bool; let month: String? }
 
 /// Brote, el amigo virtual. Usa Gemini mediante Firebase AI Logic (sin API keys en la app).
@@ -85,10 +86,12 @@ enum BroteAI {
         let audience = c.kid ? "kid" : "adult"
         let prompt = """
         Crea una micro-lección de 1 a 2 minutos sobre "\(topicTitle)" para \(c.kid ? "un niño de primaria (lenguaje muy sencillo)" : "un adulto en México (incluye ahorro en pesos)").
-        Personalízala con su rutina. Responde SOLO JSON con este esquema:
+        Personalízala con su rutina. Empieza con una tarjeta que enseñe un concepto nuevo (no repitas lo obvio) y luego 4 ejercicios para practicarlo.
+        Responde SOLO JSON con este esquema:
         {"id":"ai-\(topic)","topic":"\(topic)","audience":"\(audience)","title":"(máx 4 palabras)","icon":"leaf",
          "habit":{"text":"hábito concreto","pesosMes":entero,"kgMes":número},
-         "exercises":[ 4 ejercicios mezclando estos tipos:
+         "exercises":[ {"type":"info","title":"(máx 5 palabras)","text":"explicación clara de 2 o 3 frases con un dato concreto","icon":"..."},
+           y después 4 ejercicios mezclando estos tipos:
            {"type":"choice","prompt":"...","options":[{"text":"...","icon":"..."},{"text":"...","icon":"..."},{"text":"...","icon":"..."}],"answer":0,"explain":"..."},
            {"type":"truefalse","prompt":"...","answer":true,"explain":"..."},
            {"type":"swipe","prompt":"¿Ahorra o gasta?","card":{"text":"...","icon":"..."},"left":"Ahorra","right":"Gasta","answer":"left","explain":"..."}
@@ -97,7 +100,7 @@ enum BroteAI {
         Varía la posición de la respuesta correcta. Explicaciones positivas de máximo 15 palabras.
         """
         guard let text = try? await withModel(persona(c), json: true, { try await $0.generateContent(prompt).text ?? "" }),
-              let o = jsonObject(text), var lesson = Content.parseLesson(o), lesson.exercises.count >= 3 else { return nil }
+              let o = jsonObject(text), var lesson = Content.parseLesson(o), lesson.graded >= 3 else { return nil }
         lesson.topic = topic; lesson.audience = audience; lesson.personalized = true
         return lesson
     }
@@ -118,15 +121,20 @@ enum BroteAI {
     /// Premium: análisis de rutina y consumo con recomendaciones de doble resultado ($ y CO₂).
     static func analyzeMonth(_ c: BroteContext, data: String) async -> AiAnalysis? {
         let prompt = """
-        Con estos datos reales del hogar analiza su rutina de consumo: \(data)
-        Explica en 2 frases qué está pasando (positivo y sin culpas) y da 3 recomendaciones opcionales y adaptables a su rutina.
-        Responde SOLO JSON: {"summary":"...","tips":[{"title":"(máx 7 palabras)","detail":"(máx 20 palabras)","pesosMes":entero,"kgMes":número}]}
+        Datos reales de este hogar: \(data)
+        Haz un análisis CONCRETO y fácil de entender para una familia sin conocimientos técnicos:
+        - "summary": 2 frases que digan cuál es su mayor fuente de CO₂ y qué significa, usando sus números (kg, pesos, días). Tono positivo, sin culpas.
+        - "highlights": 3 hallazgos cortos y específicos con números (ej. "El martes usaron 11.8 kWh, casi el doble de su promedio de 6.4").
+        - "tips": 3 recomendaciones opcionales; cada una con "title" (acción concreta, máx 7 palabras), "why" (por qué aplica a ESTE hogar citando sus datos),
+          "detail" (cómo hacerlo paso a paso, máx 25 palabras), "pesosMes" (ahorro mensual estimado, entero) y "kgMes" (CO₂ evitado al mes).
+        No inventes datos que no estén arriba; si faltan, dilo y sugiere subir recibos o conectar medidores.
+        Responde SOLO JSON: {"summary":"...","highlights":["..."],"tips":[{"title":"...","why":"...","detail":"...","pesosMes":0,"kgMes":0}]}
         """
         guard let text = try? await withModel(persona(c), json: true, { try await $0.generateContent(prompt).text ?? "" }),
               let o = jsonObject(text) else { return nil }
-        let tips = (o["tips"] as? [[String: Any]] ?? []).map { AiTip(title: $0.s("title"), detail: $0.s("detail"), pesosMes: $0.i("pesosMes"), kgMes: $0.d("kgMes")) }
+        let tips = (o["tips"] as? [[String: Any]] ?? []).map { AiTip(title: $0.s("title"), detail: $0.s("detail"), pesosMes: $0.i("pesosMes"), kgMes: $0.d("kgMes"), why: $0.s("why")) }
         let summary = o.s("summary")
-        return summary.isEmpty ? nil : AiAnalysis(summary: summary, tips: tips)
+        return summary.isEmpty ? nil : AiAnalysis(summary: summary, tips: tips, highlights: o["highlights"] as? [String] ?? [])
     }
 
     private static func jsonObject(_ s: String) -> [String: Any]? {

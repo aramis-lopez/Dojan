@@ -47,6 +47,8 @@ struct Profile: Identifiable, Hashable {
     var scans = 0
     var missionDay = ""
     var createdAt: Int64 = nowMs()
+    /// Id del avatar (ver "avatars" en content.json); vacío = inicial con color.
+    var avatar = ""
 
     var isKid: Bool { role == Profile.kidRole }
 
@@ -58,7 +60,7 @@ struct Profile: Identifiable, Hashable {
     var map: [String: Any] {
         ["id": id, "name": name, "role": role, "colorIndex": colorIndex, "age": age, "xp": xp, "stars": stars, "streak": streak,
          "lastActiveDay": lastActiveDay, "progress": progress, "quizDone": quizDone, "favoriteTopic": favoriteTopic,
-         "lessonsDone": lessonsDone, "scans": scans, "missionDay": missionDay, "createdAt": createdAt]
+         "lessonsDone": lessonsDone, "scans": scans, "missionDay": missionDay, "createdAt": createdAt, "avatar": avatar]
     }
 
     init(name: String, role: String = Profile.kidRole, colorIndex: Int = 0, age: Int = 0, quizDone: Bool = false, createdAt: Int64 = nowMs()) {
@@ -70,7 +72,7 @@ struct Profile: Identifiable, Hashable {
         xp = m.i("xp"); stars = m.i("stars"); streak = m.i("streak"); lastActiveDay = m.s("lastActiveDay")
         progress = (m["progress"] as? [String: Any] ?? [:]).mapValues { ($0 as? NSNumber)?.intValue ?? 0 }
         quizDone = m.b("quizDone"); favoriteTopic = m.s("favoriteTopic"); lessonsDone = m.i("lessonsDone"); scans = m.i("scans")
-        missionDay = m.s("missionDay"); createdAt = m.l("createdAt")
+        missionDay = m.s("missionDay"); createdAt = m.l("createdAt"); avatar = m.s("avatar")
     }
 }
 

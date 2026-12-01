@@ -28,6 +28,8 @@ data class Profile(
     val scans: Int = 0,
     val missionDay: String = "",
     val createdAt: Long = System.currentTimeMillis(),
+    /** Id del avatar (ver "avatars" en content.json); vacío = inicial con color. */
+    val avatar: String = "",
 ) {
     val isKid get() = role == ROLE_KID
     val initial get() = name.trim().firstOrNull()?.uppercase() ?: "?"
@@ -42,7 +44,7 @@ data class Profile(
         "id" to id, "name" to name, "role" to role, "colorIndex" to colorIndex, "age" to age,
         "xp" to xp, "stars" to stars, "streak" to streak, "lastActiveDay" to lastActiveDay,
         "progress" to progress, "quizDone" to quizDone, "favoriteTopic" to favoriteTopic,
-        "lessonsDone" to lessonsDone, "scans" to scans, "missionDay" to missionDay, "createdAt" to createdAt,
+        "lessonsDone" to lessonsDone, "scans" to scans, "missionDay" to missionDay, "createdAt" to createdAt, "avatar" to avatar,
     )
 
     companion object {
@@ -67,6 +69,7 @@ data class Profile(
             scans = (m["scans"] as? Number)?.toInt() ?: 0,
             missionDay = m["missionDay"] as? String ?: "",
             createdAt = (m["createdAt"] as? Number)?.toLong() ?: 0L,
+            avatar = m["avatar"] as? String ?: "",
         )
     }
 }

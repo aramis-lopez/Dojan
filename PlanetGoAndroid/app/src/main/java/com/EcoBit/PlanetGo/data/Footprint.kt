@@ -63,10 +63,20 @@ object Footprint {
         else -> 0.0
     }
 
+    /**
+     * Recibos de un tipo que cuentan para [month]: los del propio mes; si no hay, el recibo bimestral del mes anterior
+     * (un recibo de CFE cubre dos meses). Así nunca se suman dos recibos para el mismo periodo.
+     */
+    fun receiptsFor(type: String, month: YearMonth, receipts: List<Receipt>): List<Receipt> {
+        val own = receipts.filter { it.type == type && it.month == month.toString() }
+        if (own.isNotEmpty()) return own
+        return receipts.filter { it.type == type && it.bimonthly && it.month == month.minusMonths(1).toString() }
+    }
+
     fun forMonth(month: YearMonth, receipts: List<Receipt>, quiz: Map<String, String>, f: Factors, estimateMissing: Boolean = true): MonthFootprint {
-        val inMonth = receipts.filter { it.month == month.toString() || (it.bimonthly && it.month == month.minusMonths(1).toString()) }
+        val hasGas = receiptsFor(Receipt.GAS, month, receipts).isNotEmpty()
         fun part(key: String, label: String, icon: String): FootprintPart? {
-            val rs = inMonth.filter { it.type == key }
+            val rs = receiptsFor(key, month, receipts)
             return when {
                 rs.isNotEmpty() -> FootprintPart(key, label, icon, rs.sumOf { receiptKg(it, f) }, estimated = false)
                 estimateMissing -> FootprintPart(key, label, icon, estimate(key, quiz, f), estimated = true)
@@ -77,7 +87,7 @@ object Footprint {
             part(Receipt.LUZ, "Luz", "bulb"),
             part(Receipt.TRANSPORTE, "Coche", "car"),
             part(Receipt.AGUA, "Agua", "drop"),
-            if (inMonth.any { it.type == Receipt.GAS }) part(Receipt.GAS, "Gas", "fire") else null,
+            if (hasGas) part(Receipt.GAS, "Gas", "fire") else null,
             if (estimateMissing) FootprintPart("basura", "Basura", "trash", estimate("basura", quiz, f), estimated = true) else null,
         ).filter { it.kg > 0.05 || !it.estimated }
         return MonthFootprint(month, parts)

@@ -69,6 +69,12 @@ fun ScanResultScreen(vm: AppViewModel, nav: NavController) {
     val c = binColors(info.bin)
     var rewarded by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { if (!rewarded) { vm.rewardScan(top.label); rewarded = true } }
+    val say = com.EcoBit.PlanetGo.ui.components.LocalSay.current
+    LaunchedEffect(chosen) {
+        say(if (unsure && chosen == top.label) "No estoy muy seguro. Creo que es ${info.name}, pero toca la opción correcta."
+            else "${info.name}. Va en ${if (kid) bin.kidTitle else bin.title}. ${if (kid) info.kidTip else info.tip}")
+    }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { vm.stopVoice() } }
     val pop = remember(chosen) { Animatable(0.5f) }
     LaunchedEffect(chosen) { pop.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)) }
 
@@ -87,12 +93,16 @@ fun ScanResultScreen(vm: AppViewModel, nav: NavController) {
                 Text(if (kid) bin.kidTitle else bin.title, style = PGType.Subheading.copy(color = Color.White))
             }
             Spacer(Modifier.height(10.dp))
-            Pill("+${info.points} puntos", PG.SunDark, PG.SunLight, Icons.Rounded.Star)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Pill("+${info.points} puntos", PG.SunDark, PG.SunLight, Icons.Rounded.Star)
+                if (!unsure) Pill("Seguro al ${(top.confidence * 100).toInt()}%", PG.LeafDark, PG.LeafLight)
+            }
 
             if (unsure) {
                 Spacer(Modifier.height(16.dp))
                 PGCard(Modifier.fillMaxWidth(), color = PG.SunLight) {
-                    Text("No estoy 100% seguro… ¿es alguno de estos?", style = PGType.BodyBold.copy(fontSize = 14.sp))
+                    Text("Solo estoy seguro al ${(top.confidence * 100).toInt()}%. ¿Es alguno de estos?", style = PGType.BodyBold.copy(fontSize = 14.sp))
+                    Text("Toca el correcto y te digo en qué bote va. Una foto con mejor luz y un solo objeto me ayuda a acertar.", style = PGType.Caption)
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         scan.predictions.take(3).forEach { p ->
@@ -110,6 +120,12 @@ fun ScanResultScreen(vm: AppViewModel, nav: NavController) {
             }
 
             Spacer(Modifier.height(16.dp))
+            PGCard(Modifier.fillMaxWidth()) {
+                Text("¿Por qué va en «${if (kid) bin.kidTitle else bin.title}»?", style = PGType.Subheading)
+                Spacer(Modifier.height(4.dp))
+                Text(bin.desc, style = PGType.Body.copy(fontSize = 14.sp, color = PG.InkSoft))
+            }
+            Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                 Brote(size = 70.dp, mood = BroteMood.Talk)
                 PGCard(Modifier.weight(1f).padding(start = 6.dp)) {

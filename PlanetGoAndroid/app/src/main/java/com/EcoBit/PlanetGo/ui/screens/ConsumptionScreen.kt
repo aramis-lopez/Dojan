@@ -61,6 +61,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.EcoBit.PlanetGo.AppViewModel
 import com.EcoBit.PlanetGo.data.Footprint
+import com.EcoBit.PlanetGo.data.Explain
+import com.EcoBit.PlanetGo.ui.components.Co2Link
+import com.EcoBit.PlanetGo.ui.components.Co2Sheet
+import com.EcoBit.PlanetGo.ui.components.Co2Words
 import com.EcoBit.PlanetGo.data.Receipt
 import com.EcoBit.PlanetGo.ui.components.ButtonStyle
 import com.EcoBit.PlanetGo.ui.components.GameButton
@@ -112,6 +116,7 @@ fun ConsumptionScreen(vm: AppViewModel, nav: NavController) {
     val receipts by vm.receipts.collectAsStateWithLifecycle()
     val f = family ?: return
     var adding by remember { mutableStateOf(false) }
+    var co2Info by remember { mutableStateOf(false) }
     val now = YearMonth.now()
     val fp = Footprint.forMonth(now, receipts, f.quiz, vm.content.factors)
     val prevReal = Footprint.forMonth(now.minusMonths(1), receipts, f.quiz, vm.content.factors, estimateMissing = false)
@@ -121,59 +126,116 @@ fun ConsumptionScreen(vm: AppViewModel, nav: NavController) {
         val prev = prevReal.total
         if (prev > 0 && cur > 0) ((cur - prev) / prev * 100).roundToInt() else null
     } else null
+    val realCount = fp.parts.count { !it.estimated }
+    val top = fp.parts.maxByOrNull { it.kg }
 
     Column(Modifier.fillMaxSize().background(PG.Background).systemBarsPadding()) {
         TopBar(onBack = { nav.popBackStack() }, title = "Tu casa este mes")
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+            // 1. El número principal, en palabras
             PGCard(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-                Text("Tu huella de ${monthName(now)}", style = PGType.Caption, modifier = Modifier.align(Alignment.CenterHorizontally))
-                Row(Modifier.align(Alignment.CenterHorizontally), verticalAlignment = Alignment.Bottom) {
-                    Text(Footprint.formatKg(fp.total), style = PGType.Display.copy(fontSize = 52.sp))
-                    Text(" kg CO₂", style = PGType.BodyBold.copy(color = PG.InkSoft), modifier = Modifier.padding(bottom = 10.dp))
+                Text("En ${monthName(now)}, tu casa genera unos", style = PGType.Body.copy(color = PG.InkSoft))
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(Footprint.formatKg(fp.total), style = PGType.Display.copy(fontSize = 48.sp))
+                    Text(" kg de CO₂", style = PGType.Heading.copy(color = PG.InkSoft), modifier = Modifier.padding(bottom = 8.dp))
                 }
-                Spacer(Modifier.height(6.dp))
-                Box(Modifier.align(Alignment.CenterHorizontally)) {
-                    when {
-                        change != null && change <= 0 -> Pill("${change}% vs. ${monthName(now.minusMonths(1))}", PG.LeafDark, PG.LeafLight, Icons.Rounded.TrendingDown)
-                        change != null -> Pill("+$change% vs. ${monthName(now.minusMonths(1))} · ¡vamos por menos!", PG.SunDark, PG.SunLight, Icons.Rounded.TrendingUp)
-                        !fp.hasReal -> Pill("Estimado con tu quiz", PG.InkSoft, PG.GrayLight)
-                        else -> Pill("Primer mes registrado", PG.LeafDark, PG.LeafLight, Icons.Rounded.Check)
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
                 Text(
-                    "Equivale a lo que limpian ${(fp.trees).roundToInt()} árboles en un año 🌳",
-                    style = PGType.Caption, modifier = Modifier.align(Alignment.CenterHorizontally),
+                    "Es como manejar ${Co2Words.fmtInt(Co2Words.km(fp.total))} km en auto. Para absorberlo se necesitarían ${Co2Words.fmtInt(Co2Words.trees(fp.total))} árboles creciendo todo un año.",
+                    style = PGType.Body.copy(fontSize = 15.sp),
                 )
-            }
-            Spacer(Modifier.height(12.dp))
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                fp.parts.forEach { part ->
-                    val (fg, bg) = categoryColors(part.key)
-                    PGCard(Modifier.width(104.dp)) {
-                        IconBubble(pgIcon(part.icon), fg, bg, 40.dp, 22.dp, Modifier.align(Alignment.CenterHorizontally))
-                        Spacer(Modifier.height(8.dp))
-                        Text("${Footprint.formatKg(part.kg)} kg", style = PGType.Subheading, modifier = Modifier.align(Alignment.CenterHorizontally))
-                        Text(part.label + if (part.estimated) " · est." else "", style = PGType.Caption, modifier = Modifier.align(Alignment.CenterHorizontally))
-                    }
+                Spacer(Modifier.height(8.dp))
+                Co2Link("¿Qué es el CO₂ y cómo lo calculan?") { co2Info = true }
+                Spacer(Modifier.height(10.dp))
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (realCount > 0) PG.LeafLight else PG.GrayLight).padding(10.dp)) {
+                    Text(
+                        when {
+                            realCount == 0 -> "Por ahora es una estimación con tus respuestas del registro. Sube tus recibos para usar tu consumo real."
+                            realCount < fp.parts.size -> "Usa tus recibos en $realCount de ${fp.parts.size} categorías; el resto lo estimamos con tus respuestas."
+                            else -> "Calculado con tus recibos reales."
+                        },
+                        style = PGType.Caption.copy(color = if (realCount > 0) PG.LeafDark else PG.InkSoft),
+                    )
                 }
             }
-            Spacer(Modifier.height(16.dp))
-            if (f.premium) {
-                PGCard(Modifier.fillMaxWidth(), color = PG.SunLight, onClick = { nav.navigate("week") }) {
+
+            // 2. Comparación con el mes anterior
+            Spacer(Modifier.height(12.dp))
+            val prevName = monthName(now.minusMonths(1))
+            val compare = when {
+                change == null && prevReal.parts.isEmpty() -> "Todavía no hay recibos de $prevName para comparar. Cuando subas recibos de dos meses te diremos si vas mejorando."
+                change == null -> "Sube los recibos de este mes para compararlos con $prevName."
+                change <= -3 -> "¡Bajaste ${-change}% respecto a $prevName! Lo que estás haciendo funciona."
+                change < 3 -> "Estás igual que en $prevName. Un hábito nuevo de tus lecciones puede hacer la diferencia."
+                else -> "Subiste $change% respecto a $prevName. Suele pasar por calor, visitas o un aparato nuevo; revisa abajo qué pesa más."
+            }
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(if ((change ?: 0) <= 0) Icons.Rounded.TrendingDown else Icons.Rounded.TrendingUp, null,
+                    tint = if (change == null) PG.Muted else if (change <= 0) PG.LeafDark else PG.SunDark)
+                Spacer(Modifier.width(10.dp))
+                Text(compare, style = PGType.Body.copy(fontSize = 14.sp))
+            }
+
+            // 3. De dónde viene, con explicación de cada número
+            Spacer(Modifier.height(18.dp))
+            Text("¿De dónde viene?", style = PGType.Heading)
+            Spacer(Modifier.height(8.dp))
+            fp.parts.sortedByDescending { it.kg }.forEach { part ->
+                val (fg, bg) = categoryColors(part.key)
+                val pct = if (fp.total > 0) (part.kg / fp.total * 100).roundToInt() else 0
+                Column(Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(RoundedCornerShape(16.dp)).background(Color.White).padding(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.WorkspacePremium, null, tint = PG.SunDark)
+                        IconBubble(pgIcon(part.icon), fg, bg, 36.dp, 18.dp)
+                        Spacer(Modifier.width(10.dp))
+                        Text(part.label, style = PGType.BodyBold, modifier = Modifier.weight(1f))
+                        Text("${Footprint.formatKg(part.kg)} kg · $pct%", style = PGType.BodyBold.copy(color = fg))
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)).background(PG.Line)) {
+                        Box(Modifier.fillMaxWidth(pct / 100f).height(8.dp).clip(RoundedCornerShape(50)).background(fg))
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(Explain.partWhy(part, f.quiz, receipts, now.toString(), vm.content.factors), style = PGType.Caption)
+                }
+            }
+
+            // 4. Qué hacer primero
+            if (top != null) {
+                val tip = vm.content.tips.firstOrNull { it.trigger == Explain.triggerFor(top.key) }
+                val topicTitle = vm.content.topic(Explain.topicFor(top.key)).title
+                Spacer(Modifier.height(10.dp))
+                PGCard(Modifier.fillMaxWidth(), color = PG.SunLight) {
+                    Text("Por dónde empezar", style = PGType.Caption.copy(color = PG.SunDark))
+                    Spacer(Modifier.height(4.dp))
+                    Text("${top.label} es lo que más pesa en tu casa (${(top.kg / fp.total * 100).roundToInt()}%).", style = PGType.Subheading)
+                    if (tip != null) {
+                        Spacer(Modifier.height(6.dp))
+                        Text("Prueba: ${tip.title}. ${tip.detail}", style = PGType.Body.copy(fontSize = 14.sp))
+                        Spacer(Modifier.height(4.dp))
+                        Text(impactSentence(false, tip.pesosMes, tip.kgMes), style = PGType.Caption.copy(color = PG.Ink))
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text("En Inicio, el tema «$topicTitle» te enseña cómo bajarlo.", style = PGType.Caption)
+                }
+            }
+
+            if (f.premium) {
+                Spacer(Modifier.height(12.dp))
+                PGCard(Modifier.fillMaxWidth(), color = PG.AirLight, onClick = { nav.navigate("week") }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.WorkspacePremium, null, tint = PG.AirDark)
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("Tu semana Premium", style = PGType.Subheading)
-                            Text("Medidores en vivo y análisis de Brote", style = PGType.Caption)
+                            Text("Tu semana con medidores", style = PGType.Subheading)
+                            Text("Agua y luz de cada día, días raros y un plan de ahorro de Brote", style = PGType.Caption)
                         }
-                        Icon(Icons.Rounded.ChevronRight, null, tint = PG.SunDark)
+                        Icon(Icons.Rounded.ChevronRight, null, tint = PG.AirDark)
                     }
                 }
             }
+
+            // 5. Recibos con el significado de su nivel
             if (receipts.isNotEmpty()) {
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(18.dp))
                 Text("Tus recibos", style = PGType.Heading)
                 Spacer(Modifier.height(8.dp))
                 receipts.take(12).forEach { r ->
@@ -187,9 +249,9 @@ fun ConsumptionScreen(vm: AppViewModel, nav: NavController) {
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text("${Receipt.label(r.type)} · ${monthName(YearMonth.parse(r.month))}${if (r.bimonthly) " (bimestral)" else ""}", style = PGType.BodyBold.copy(fontSize = 14.sp))
-                            Text("${Footprint.formatPesos(r.amount)} · ${Footprint.formatKg(r.kg)} kg CO₂", style = PGType.Caption)
+                            Text("Pagaste ${Footprint.formatPesos(r.amount)} → ${Footprint.formatKg(r.kg)} kg de CO₂ al mes", style = PGType.Caption)
+                            Text("Consumo $level: ${Explain.levelMeaning(level).replaceFirstChar { it.lowercase() }}", style = PGType.Caption.copy(color = levelColor))
                         }
-                        Text(level, style = PGType.Caption.copy(color = levelColor))
                         Icon(Icons.Rounded.DeleteOutline, "Borrar", tint = PG.Muted, modifier = Modifier.padding(start = 8.dp).clickable { vm.deleteReceipt(r) })
                     }
                 }
@@ -204,7 +266,7 @@ fun ConsumptionScreen(vm: AppViewModel, nav: NavController) {
                     horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(Icons.Rounded.Lock, null, tint = PG.SunDark, modifier = Modifier.size(16.dp))
-                    Text("  Con Premium te decimos cómo ahorrar", style = PGType.Caption.copy(color = PG.SunDark))
+                    Text("  Premium: medidores, lectura de recibos y plan de ahorro", style = PGType.Caption.copy(color = PG.SunDark))
                 }
             }
         }
@@ -215,6 +277,7 @@ fun ConsumptionScreen(vm: AppViewModel, nav: NavController) {
             AddReceiptSheet(vm, f.premium, onPremium = { adding = false; nav.navigate("premium") }) { adding = false }
         }
     }
+    if (co2Info) Co2Sheet(vm.content.co2, false, fp.total, onDismiss = { co2Info = false })
 }
 
 @Composable

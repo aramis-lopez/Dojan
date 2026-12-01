@@ -46,17 +46,24 @@ enum Footprint {
     }
 
     static func forMonth(_ month: String, receipts: [Receipt], quiz: [String: String], f: Factors, estimateMissing: Bool = true) -> MonthFootprint {
-        let prev = previousMonth(month)
-        let inMonth = receipts.filter { $0.month == month || ($0.bimonthly && $0.month == prev) }
         func part(_ key: String, _ label: String, _ icon: String) -> FootprintPart? {
-            let rs = inMonth.filter { $0.type == key }
+            let rs = receiptsFor(key, month: month, receipts: receipts)
             if !rs.isEmpty { return FootprintPart(key: key, label: label, icon: icon, kg: rs.reduce(0) { $0 + receiptKg($1, f) }, estimated: false) }
             return estimateMissing ? FootprintPart(key: key, label: label, icon: icon, kg: estimate(key, quiz, f), estimated: true) : nil
         }
         var parts: [FootprintPart?] = [part(Receipt.luz, "Luz", "bulb"), part(Receipt.transporte, "Coche", "car"), part(Receipt.agua, "Agua", "drop")]
-        if inMonth.contains(where: { $0.type == Receipt.gas }) { parts.append(part(Receipt.gas, "Gas", "fire")) }
+        if !receiptsFor(Receipt.gas, month: month, receipts: receipts).isEmpty { parts.append(part(Receipt.gas, "Gas", "fire")) }
         if estimateMissing { parts.append(FootprintPart(key: "basura", label: "Basura", icon: "trash", kg: estimate("basura", quiz, f), estimated: true)) }
         return MonthFootprint(month: month, parts: parts.compactMap { $0 }.filter { $0.kg > 0.05 || !$0.estimated })
+    }
+
+    /// Recibos de un tipo que cuentan para el mes: los del propio mes; si no hay, el bimestral del mes anterior
+    /// (un recibo de CFE cubre dos meses). Así nunca se suman dos recibos para el mismo periodo.
+    static func receiptsFor(_ type: String, month: String, receipts: [Receipt]) -> [Receipt] {
+        let own = receipts.filter { $0.type == type && $0.month == month }
+        if !own.isEmpty { return own }
+        let prev = previousMonth(month)
+        return receipts.filter { $0.type == type && $0.bimonthly && $0.month == prev }
     }
 
     static func previousMonth(_ ym: String) -> String {

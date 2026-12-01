@@ -64,12 +64,15 @@ struct OnboardingScreen: View {
     @State private var name = ""
     @State private var kids: [AppModel.NewKid] = []
     @State private var answers: [String: String] = [:]
+    @State private var askCancel = false
 
     var body: some View {
         let quiz = model.content.adultQuiz
         let total = 3 + quiz.count + 1
         VStack(spacing: 0) {
-            TopBar(onBack: step > 0 ? { withAnimation { step -= 1 } } : nil, progress: Double(step + 1) / Double(total))
+            TopBar(onBack: { if step > 0 { withAnimation { step -= 1 } } else { askCancel = true } }, progress: Double(step + 1) / Double(total)) {
+                Button("Salir") { askCancel = true }.font(PGFont.bold(15)).foregroundStyle(PG.inkSoft)
+            }
             ZStack {
                 Group {
                     if step == 0 { IntroStep { next() } }
@@ -88,12 +91,17 @@ struct OnboardingScreen: View {
         }
         .background(PG.background)
         .onAppear { if name.isEmpty { name = model.displayNameHint } }
+        .alert("¿Cancelar el registro?", isPresented: $askCancel) {
+            Button("Seguir con el registro", role: .cancel) {}
+            Button("Cancelar registro", role: .destructive) { model.signOut() }
+        } message: { Text("No se guardará nada y volverás a la pantalla de inicio. Puedes registrarte cuando quieras.") }
     }
 
     private func next() { withAnimation(.easeInOut(duration: 0.3)) { step += 1 } }
 }
 
 private struct IntroStep: View {
+    @Environment(AppModel.self) private var model
     let onNext: () -> Void
     var body: some View {
         VStack(alignment: .leading) {
@@ -107,6 +115,7 @@ private struct IntroStep: View {
             GameButton("Continuar", action: onNext)
         }
         .padding(.horizontal, 20).padding(.bottom, 8)
+        .onAppear { model.say("¡Hola! Soy Brote. Voy a acompañar a tu familia a cuidar el planeta, ¡y a ahorrar! Te haré unas preguntas rápidas para armar un plan a tu medida.") }
     }
 }
 
@@ -184,6 +193,7 @@ private struct FamilyRow: View {
 }
 
 struct QuizStep: View {
+    @Environment(AppModel.self) private var model
     let q: QuizQuestion
     let initial: String?
     var accent: Color = PG.water
@@ -216,7 +226,11 @@ struct QuizStep: View {
                 FeedbackPanel(correct: ok, title: ok ? "¡Exacto!" : "¡Buen intento!", explain: q.explain ?? "") { onAnswer(selected!) }
             }
         }
-        .onAppear { selected = initial }
+        .onAppear {
+            selected = initial
+            model.say(q.prompt + " " + q.options.map(\.text).joined(separator: ", ") + ".")
+        }
+        .onChange(of: checked) { _, c in if c { model.say((selected == q.answer ? "¡Exacto! " : "¡Buen intento! ") + (q.explain ?? "")) } }
     }
 
     private func tileState(_ o: OptionItem) -> TileState {
@@ -230,6 +244,7 @@ private struct PlanStep: View {
     @Environment(AppModel.self) private var model
     let answers: [String: String]
     let onDone: () -> Void
+    @State private var co2 = false
     var body: some View {
         let f = model.content.factors
         let fp = Footprint.forMonth(Day.month(), receipts: [], quiz: answers, f: f)
@@ -244,7 +259,9 @@ private struct PlanStep: View {
                             Text(Footprint.kg(fp.total)).pgTitle(44)
                             Text("kg de CO₂ al mes").pgBold(16, color: PG.inkSoft)
                         }
-                        Text("Es normal: la mayoría de los hogares está ahí. Con pasos pequeños puedes bajarla y ahorrar dinero.").pgBody(14, color: PG.inkSoft)
+                        Text("Son los kilos de CO₂ (el gas invisible que calienta el planeta) que generan al mes la luz, el transporte, el agua y la basura de tu casa. Es como manejar \(Co2Words.n(Co2Words.km(fp.total))) km en auto.").pgBody(14)
+                        Text("Lo calculamos con tus respuestas; cuando subas recibos usaremos tu consumo real. Con pasos pequeños puedes bajarla y ahorrar dinero.").pgCaption().padding(.top, 4)
+                        Co2Link(text: "¿Qué es el CO₂?") { co2 = true }
                     }
                     Text("Empezaremos por aquí").pgTitle(20).padding(.top, 4)
                     ForEach(Array(order.enumerated()), id: \.element) { i, t in
@@ -258,11 +275,26 @@ private struct PlanStep: View {
                         .padding(12).background(RoundedRectangle(cornerRadius: 16).fill(.white))
                     }
                     Text("Tu plan se ajusta solo cuando subes recibos o conectas los medidores.").pgCaption()
+                    // Avatar según el perfil: el del tema con el que empieza su plan
+                    if let av = model.content.avatar(model.parentAvatar(for: answers)) {
+                        HStack(spacing: 14) {
+                            AvatarArt(def: av, size: 72)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("Tu avatar: \(av.name)").pgTitle(18)
+                                Text("Te tocó porque tu plan empieza por \(model.content.topic(order.first ?? "energia").title). \(av.blurb)").pgBody(14)
+                                Text("Puedes cambiarlo cuando quieras en Cuenta.").pgCaption()
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        .padding(14).background(RoundedRectangle(cornerRadius: 20).fill(.white))
+                        .padding(.top, 8)
+                    }
                 }
             }
             GameButton("¡Vamos!", action: onDone)
         }
         .padding(.horizontal, 20).padding(.bottom, 8)
+        .sheet(isPresented: $co2) { Co2Sheet(info: model.content.co2, kid: false, kg: fp.total) }
     }
 }
 
@@ -283,7 +315,7 @@ struct WhoPlaysScreen: View {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 24) {
                     ForEach(Array(profiles.enumerated()), id: \.element.id) { i, p in
                         Button { pick(p) } label: {
-                            VStack(spacing: 8) { Avatar(name: p.name, colorIndex: p.colorIndex, size: 96); Text(p.name).pgBold() }
+                            VStack(spacing: 8) { Avatar(name: p.name, colorIndex: p.colorIndex, size: 96, avatar: p.avatar); Text(p.name).pgBold().multilineTextAlignment(.center).lineLimit(3).frame(maxWidth: 150) }
                         }
                         .buttonStyle(PressableStyle())
                         .scaleEffect(appeared ? 1 : 0.1)
@@ -320,7 +352,7 @@ struct WhoPlaysScreen: View {
                 return ok
             }
         }
-        .sheet(isPresented: $adding) { KidSheet { n, a in model.addKid(n, age: a) } }
+        .sheet(isPresented: $adding) { KidSheet { n, a, _ in model.addKid(n, age: a) } }
     }
 
     private func pick(_ p: Profile) {
@@ -341,7 +373,9 @@ struct KidQuizScreen: View {
         if let p = model.profile {
             let quiz = model.content.kidQuiz
             VStack(spacing: 0) {
-                TopBar(onBack: step > 0 ? { withAnimation { step -= 1 } } : nil, progress: Double(step + 1) / Double(quiz.count + 2))
+                TopBar(onBack: { if step > 0 { withAnimation { step -= 1 } } else { model.forceWhoPlays = true } }, progress: Double(step + 1) / Double(quiz.count + 2)) {
+                    Button("Cambiar perfil") { model.forceWhoPlays = true }.font(PGFont.bold(14)).foregroundStyle(PG.inkSoft)
+                }
                 Group {
                     if step == 0 {
                         VStack {
@@ -359,8 +393,19 @@ struct KidQuizScreen: View {
                     } else {
                         VStack(spacing: 12) {
                             Spacer()
-                            Brote(size: 170, mood: .cheer)
+                            let fav = answers["k3"] ?? "energia"
+                            let av = model.content.avatar(model.kidAvatar(for: p.id, favorite: fav))
+                            ZStack(alignment: .bottomTrailing) {
+                                Brote(size: 150, mood: .cheer)
+                                if let av {
+                                    AvatarArt(def: av, size: 96).overlay(Circle().stroke(.white, lineWidth: 4)).offset(x: 46)
+                                }
+                            }
                             Text("¡Eres un Guardián del Planeta!").pgTitle(26).multilineTextAlignment(.center)
+                            if let av {
+                                Text("Tu compañero es \(av.name), porque te encanta \(model.content.topic(fav).title.lowercased()). \(av.blurb)")
+                                    .pgBody(16).multilineTextAlignment(.center)
+                            }
                             Text("Ganaste tus primeras 10 ⭐").pgBody(16, color: PG.inkSoft)
                             Spacer(); Spacer()
                             GameButton("Empezar") { model.completeKidQuiz(p.id, answers: answers) }
@@ -372,6 +417,14 @@ struct KidQuizScreen: View {
                 .transition(.move(edge: .trailing).combined(with: .opacity))
             }
             .background(PG.airLight)
+            .onAppear { model.say("¡Hola, \(p.name)! Soy Brote. ¿Jugamos a cuidar el planeta?") }
+            .onChange(of: step) { _, st in
+                if st == 0 { model.say("¡Hola, \(p.name)! Soy Brote. ¿Jugamos a cuidar el planeta?") }
+                if st > quiz.count {
+                    let av = model.content.avatar(model.kidAvatar(for: p.id, favorite: answers["k3"] ?? "energia"))
+                    model.say("¡Eres un Guardián del Planeta! " + (av.map { "Tu compañero es \($0.name). " } ?? "") + "Ganaste tus primeras 10 estrellas.")
+                }
+            }
         }
     }
 }

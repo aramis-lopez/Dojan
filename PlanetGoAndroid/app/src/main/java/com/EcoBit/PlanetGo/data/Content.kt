@@ -78,6 +78,11 @@ data class Factors(
 data class Co2Source(val icon: String, val label: String, val text: String)
 data class Co2Info(val what: String, val kidWhat: String, val footprint: String, val sources: List<Co2Source>, val kgPerKmCar: Double, val litersPerKg: Double)
 
+/** Capa de un avatar: trazo SVG (viewBox 100x100) con relleno o contorno. */
+data class AvatarLayer(val d: String, val fill: String?, val stroke: String?, val width: Float, val alpha: Float)
+/** Avatar de perfil. Cada tema tiene dos: uno pensado para adultos y otro para peques (cualquiera puede elegir cualquiera). */
+data class AvatarDef(val id: String, val name: String, val topic: String, val kid: Boolean, val bg: String, val blurb: String, val layers: List<AvatarLayer>)
+
 class Content(
     val topics: List<Topic>,
     val bins: List<Bin>,
@@ -91,7 +96,20 @@ class Content(
     val tips: List<Tip>,
     val factors: Factors,
     val co2: Co2Info,
+    val avatars: List<AvatarDef> = emptyList(),
 ) {
+    fun avatar(id: String): AvatarDef? = avatars.firstOrNull { it.id == id }
+
+    /**
+     * Avatar según el perfil que salió del registro: el tema con el que empieza su plan (adultos) o su tema favorito (peques).
+     * Prefiere el del mismo tipo (adulto/peque) y evita repetir uno que ya use alguien de la familia.
+     */
+    fun pickAvatar(topic: String, kid: Boolean, taken: Collection<String> = emptyList()): String {
+        val sameTopic = avatars.filter { it.topic == topic }.sortedBy { if (it.kid == kid) 0 else 1 }
+        return (sameTopic.firstOrNull { it.id !in taken } ?: sameTopic.firstOrNull()
+            ?: avatars.firstOrNull { it.id !in taken } ?: avatars.firstOrNull())?.id.orEmpty()
+    }
+
     fun lessonsFor(topic: String, kid: Boolean): List<Lesson> =
         lessons.filter { it.topic == topic && it.audience == (if (kid) "kid" else "adult") }
 
@@ -137,6 +155,17 @@ class Content(
                     f.getDouble("kgPerPesoGasoline"), f.getDouble("kgPerPesoGasLP"), f.getDouble("kgPerTreeYear"),
                     f.getDouble("kgCarPerMonth"), f.getDouble("kgBusPerMonth"),
                 ),
+                avatars = root.optJSONArray("avatars")?.map { a ->
+                    AvatarDef(
+                        a.getString("id"), a.getString("name"), a.getString("topic"), a.optBoolean("kid"), a.getString("bg"), a.optString("blurb"),
+                        a.getJSONArray("layers").map { l ->
+                            AvatarLayer(
+                                l.getString("d"), l.optString("fill").ifBlank { null }, l.optString("stroke").ifBlank { null },
+                                l.optDouble("w", 3.0).toFloat(), l.optDouble("a", 1.0).toFloat(),
+                            )
+                        },
+                    )
+                } ?: emptyList(),
                 co2 = root.getJSONObject("co2").let { c ->
                     Co2Info(
                         c.getString("what"), c.getString("kidWhat"), c.getString("footprint"),

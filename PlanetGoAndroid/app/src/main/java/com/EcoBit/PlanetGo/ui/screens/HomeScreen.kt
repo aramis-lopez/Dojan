@@ -40,6 +40,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -81,7 +82,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavController, onSwitchProfile: () -> Unit
 private fun HomeHeader(p: Profile, onSwitch: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f).clip(RoundedCornerShape(50)).clickable(onClick = onSwitch).padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Avatar(p.name, p.colorIndex, 40.dp)
+            Avatar(p.name, p.colorIndex, 40.dp, avatar = p.avatar)
             Text(p.name, style = PGType.BodyBold, maxLines = 2, modifier = Modifier.padding(start = 8.dp).weight(1f, fill = false))
             Icon(Icons.Rounded.SwapHoriz, "Cambiar de perfil", tint = PG.Muted, modifier = Modifier.padding(start = 4.dp).size(18.dp))
         }
@@ -193,6 +194,8 @@ private fun KidHome(vm: AppViewModel, nav: NavController, p: Profile, onSwitch: 
     val doneToday = p.missionDay == vm.today
     val order = vm.topicOrder(p)
     val chatEnabled = family?.kidsChatEnabled != false
+    // Brote saluda y lee la misión del día (una vez por sesión) para quien aún no lee
+    LaunchedEffect(p.id) { vm.sayOnce("kidhome-${p.id}", "¡Hola, ${p.name}! Tu misión de hoy es: ${mission.text}. Cuando la hagas, toca ¡Lo hice!") }
     var greet by remember { mutableStateOf(true) }
 
     Column(Modifier.fillMaxSize().background(PG.AirLight).statusBarsPadding().verticalScroll(rememberScrollState())) {

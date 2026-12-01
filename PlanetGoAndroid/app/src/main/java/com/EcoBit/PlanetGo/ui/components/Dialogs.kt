@@ -103,14 +103,25 @@ fun ConfirmDialog(
 
 /** Añadir o editar un peque. */
 @Composable
-fun KidDialog(initialName: String = "", title: String = "Añadir peque", onDismiss: () -> Unit, onDelete: (() -> Unit)? = null, onSave: (String, Int) -> Unit) {
+fun KidDialog(
+    initialName: String = "", title: String = "Añadir peque", onDismiss: () -> Unit, onDelete: (() -> Unit)? = null,
+    /** null = sin selector de avatar (al añadir un peque, su avatar se asigna al terminar su juego de bienvenida). */
+    initialAvatar: String? = null,
+    onSave: (String, Int, String) -> Unit,
+) {
     var name by remember { mutableStateOf(initialName) }
     var age by remember { mutableIntStateOf(7) }
+    var avatar by remember { mutableStateOf(initialAvatar.orEmpty()) }
     PGDialog(onDismiss) {
         Text(title, style = PGType.Heading)
         Spacer(Modifier.height(12.dp))
         PGTextField(name, { name = it }, "Nombre")
-        if (onDelete == null) {
+        if (initialAvatar != null) {
+            Spacer(Modifier.height(14.dp))
+            Text("Avatar", style = PGType.Caption)
+            Spacer(Modifier.height(6.dp))
+            AvatarGrid(avatar, { avatar = it })
+        } else if (onDelete == null) {
             Spacer(Modifier.height(12.dp))
             Text("Edad", style = PGType.Caption)
             Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -124,7 +135,7 @@ fun KidDialog(initialName: String = "", title: String = "Añadir peque", onDismi
             }
         }
         Spacer(Modifier.height(20.dp))
-        GameButton("Guardar", enabled = name.isNotBlank()) { onSave(name, age) }
+        GameButton("Guardar", enabled = name.isNotBlank()) { onSave(name, age, avatar) }
         if (onDelete != null) {
             Spacer(Modifier.height(8.dp))
             GameButton("Quitar de la familia", style = ButtonStyle.Secondary, onClick = onDelete)

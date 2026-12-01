@@ -149,7 +149,12 @@ fun IconBubble(icon: ImageVector, tint: Color, bg: Color, size: Dp = 44.dp, icon
 }
 
 @Composable
-fun Avatar(name: String, colorIndex: Int, size: Dp = 40.dp, modifier: Modifier = Modifier, ring: Boolean = false) {
+fun Avatar(name: String, colorIndex: Int, size: Dp = 40.dp, modifier: Modifier = Modifier, ring: Boolean = false, avatar: String = "") {
+    val art = if (avatar.isBlank()) null else com.EcoBit.PlanetGo.data.Content.load(androidx.compose.ui.platform.LocalContext.current).avatar(avatar)
+    if (art != null) {
+        AvatarArt(art, size, modifier.then(if (ring) Modifier.border(3.dp, Color.White, CircleShape) else Modifier))
+        return
+    }
     val initial = name.trim().firstOrNull()?.uppercase() ?: "?"
     Box(
         modifier

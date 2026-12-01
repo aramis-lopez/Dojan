@@ -44,19 +44,24 @@ struct Brote: View {
     var crown = false
     var lookX: CGFloat = 0
     var lookY: CGFloat = 0
+    /// Apertura de la boca (0 cerrada … 1 abierta) según el instante, para sincronizarla con la voz; nil = según el ánimo.
+    var mouth: ((Double) -> Double)? = nil
     @State private var seed = Double.random(in: 0...10)
 
     var body: some View {
         TimelineView(.animation) { tl in
-            let t = tl.date.timeIntervalSinceReferenceDate + seed
-            Canvas { ctx, sz in draw(&ctx, sz, t) }
+            let now = tl.date.timeIntervalSinceReferenceDate
+            let t = now + seed
+            let m = mouth?(now)
+            Canvas { ctx, sz in draw(&ctx, sz, t, m) }
         }
         .frame(width: size, height: size)
         .accessibilityLabel("Brote, la mascota de PlanetGo")
     }
 
-    private func draw(_ ctx: inout GraphicsContext, _ sz: CGSize, _ t: Double) {
-        let s = min(sz.width, sz.height) / 200
+    private func draw(_ ctx: inout GraphicsContext, _ sz: CGSize, _ t: Double, _ mouthOverride: Double? = nil) {
+        // La ilustración mide 200 unidades, pero con saltos, corona y ramitas abiertas necesita ~240.
+        let s = min(sz.width, sz.height) / 240
         let breath = sin(t * 2 * .pi / 1.8)
         let fast = sin(t * 2 * .pi / 0.56)
         let fastPhase = (t / 0.56).truncatingRemainder(dividingBy: 1)
@@ -79,12 +84,12 @@ struct Brote: View {
         case .talk: 4 - breath * 6
         default: -breath * 5
         }
-        let mouthOpen: Double = switch mood {
+        let mouthOpen: Double = if let mouthOverride { 0.3 + mouthOverride * 0.95 } else { switch mood {
         case .talk: 0.8 + 0.35 * sin(t * 2 * .pi / 0.34)
         case .happy, .cheer: 1.2
         case .think: 0.55
         default: 1
-        }
+        } }
         // Parpadeo pseudoaleatorio cada ~3 s
         let cycle = (t / 3.1).truncatingRemainder(dividingBy: 1)
         let blink = cycle > 0.955 ? 0.08 : 1.0
@@ -93,7 +98,7 @@ struct Brote: View {
         let tilt = mood == .think ? -5.0 : 0
 
         ctx.scaleBy(x: s, y: s)
-        ctx.translateBy(x: 0, y: jump)
+        ctx.translateBy(x: 20, y: 32 + jump)
         ctx.rotate(around: CGPoint(x: 100, y: 178), degrees: tilt)
 
         var trunk = ctx

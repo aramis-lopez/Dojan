@@ -40,6 +40,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -61,6 +62,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -74,6 +76,7 @@ import com.EcoBit.PlanetGo.ui.theme.PGType
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun ScannerScreen(vm: AppViewModel, nav: NavController) {
     val context = LocalContext.current
@@ -86,6 +89,8 @@ fun ScannerScreen(vm: AppViewModel, nav: NavController) {
     LaunchedEffect(Unit) { if (!hasPermission) permission.launch(Manifest.permission.CAMERA) }
 
     var busy by remember { mutableStateOf(false) }
+    val prefs = remember { context.getSharedPreferences("planetgo", android.content.Context.MODE_PRIVATE) }
+    var showHelp by remember { mutableStateOf(!prefs.getBoolean("scanHelpSeen", false)) }
     var liveGuess by remember { mutableStateOf<String?>(null) }
     val previewView = remember { PreviewView(context).apply { scaleType = PreviewView.ScaleType.FILL_CENTER } }
     val controller = remember { LifecycleCameraController(context) }
@@ -136,6 +141,8 @@ fun ScannerScreen(vm: AppViewModel, nav: NavController) {
         Column(Modifier.fillMaxSize().systemBarsPadding().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth()) {
                 Icon(Icons.Rounded.Close, "Cerrar", tint = Color.White, modifier = Modifier.size(32.dp).clickable { nav.popBackStack() })
+                Spacer(Modifier.weight(1f))
+                Icon(Icons.AutoMirrored.Rounded.HelpOutline, "Cómo usar el escáner", tint = Color.White, modifier = Modifier.size(30.dp).clickable { showHelp = true })
             }
             Spacer(Modifier.height(40.dp))
             ScanFrame(Modifier.fillMaxWidth(0.8f).aspectRatio(1f)) {
@@ -144,6 +151,7 @@ fun ScannerScreen(vm: AppViewModel, nav: NavController) {
             }
             Spacer(Modifier.height(24.dp))
             Text("Apunta al residuo", style = PGType.Heading.copy(color = Color.White))
+            Text("Un solo objeto dentro del recuadro, con buena luz", style = PGType.Caption.copy(color = Color.White.copy(alpha = 0.75f)), modifier = Modifier.padding(top = 4.dp))
             AnimatedVisibility(liveGuess != null, enter = fadeIn(), exit = fadeOut()) {
                 Text("Parece: ${liveGuess.orEmpty()}", style = PGType.BodyBold.copy(color = PG.LeafLight), modifier = Modifier.padding(top = 6.dp))
             }
@@ -168,6 +176,7 @@ fun ScannerScreen(vm: AppViewModel, nav: NavController) {
             }
         }
     }
+    if (showHelp) ScanHelpSheet(vm) { showHelp = false; prefs.edit().putBoolean("scanHelpSeen", true).apply() }
 }
 
 @Composable
@@ -191,5 +200,42 @@ private fun ScanFrame(modifier: Modifier, content: @Composable () -> Unit) {
             drawRoundRect(Color.Transparent, style = Stroke(1f))
         }
         content()
+    }
+}
+
+/** Guía del escáner: cómo tomar la foto, qué reconoce y qué pasa con la imagen. */
+@androidx.compose.material3.ExperimentalMaterial3Api
+@Composable
+fun ScanHelpSheet(vm: AppViewModel, onDismiss: () -> Unit) {
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss, containerColor = PG.Background) {
+        Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 28.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                com.EcoBit.PlanetGo.ui.mascot.Brote(size = 70.dp, mood = com.EcoBit.PlanetGo.ui.mascot.BroteMood.Talk)
+                Text("Cómo usar el escáner", style = PGType.Title.copy(fontSize = 22.sp), modifier = Modifier.padding(start = 8.dp))
+            }
+            Spacer(Modifier.height(10.dp))
+            listOf(
+                "1" to "Pon un solo residuo a la vez, de preferencia sobre un fondo liso.",
+                "2" to "Acércate para que llene el recuadro verde y que tenga buena luz.",
+                "3" to "Toca el botón blanco, o elige una foto de tu galería con el botón de la izquierda.",
+                "4" to "Te digo en qué bote va, por qué, cuántos puntos ganas y cómo darle una segunda vida.",
+            ).forEach { (n, t) ->
+                Row(Modifier.padding(vertical = 5.dp), verticalAlignment = Alignment.Top) {
+                    Box(Modifier.size(26.dp).clip(CircleShape).background(PG.Leaf), contentAlignment = Alignment.Center) {
+                        Text(n, style = PGType.BodyBold.copy(color = Color.White, fontSize = 14.sp))
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Text(t, style = PGType.Body.copy(fontSize = 15.sp))
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            Text("Reconoce 10 tipos de residuos:", style = PGType.BodyBold)
+            Spacer(Modifier.height(6.dp))
+            Text(vm.content.waste.joinToString(" · ") { it.name }, style = PGType.Caption)
+            Spacer(Modifier.height(12.dp))
+            Text("Si no está seguro, te muestra las opciones más probables para que elijas. La foto se analiza dentro de tu teléfono: no se sube a internet.", style = PGType.Caption)
+            Spacer(Modifier.height(16.dp))
+            GameButton("¡Entendido!", onClick = onDismiss)
+        }
     }
 }
