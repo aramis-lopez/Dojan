@@ -18,7 +18,7 @@ Brote, el arbolito, acompaña a toda la familia como amigo virtual con IA.
 - **Inicio (adulto)**: racha, estrellas, herramientas (Escanear, Brote, Consumos) y camino de niveles por tema (Energía, Agua, Aire, Suelo) con Brote junto a la lección actual.
 - **Inicio (peque)**: saludo de Brote, misión del día (“¡Lo hice!” → la confirma un adulto en Cuenta) y cuadrícula de temas.
 - **Lecciones** (1–2 min): opción múltiple, verdadero/falso, tarjeta deslizable “¿Ahorra o gasta?” y arrastrar residuos a su bote. Brote aparece entre ejercicios para animar. Los errores usan mensajes amables, sin vidas ni castigos. Cada tema tiene 3 lecciones, una **lección hecha a la medida por IA** y un repaso. Al terminar: XP + pesos ahorrados al mes + CO₂ evitado (para peques: hojas y CO₂).
-- **Escáner**: cámara + modelo de 10 clases → bote correcto (orgánico, reciclable, no reciclable, manejo especial, donar), puntos, consejo e ideas de segundo uso; si duda, ofrece las 3 opciones más probables. “Más ideas” abre a Brote.
+- **Escáner**: cámara + clasificador de residuos, puntos, consejo e ideas de segundo uso; si duda, ofrece las 3 opciones más probables. Android reconoce actualmente Baterias, Vidrio y Plastico; iOS aún usa el paquete anterior de 10 clases. “Más ideas” abre a Brote.
 - **Brote (chat)**: Gemini vía Firebase AI Logic con personalidad para adultos o peques, conoce la rutina, la huella y los eventos cercanos. Si no hay IA disponible responde con conocimiento local.
 - **Consumos**: huella del mes (estimada o real), comparación con el mes anterior, recibos con nivel Bajo/Medio/Alto (gratis). Premium: Brote lee la foto del recibo.
 - **Premium (demo, sin cobro)**: “Tu semana” con medidores en vivo, gráfica con días atípicos, análisis de rutina con IA y consejos con doble resultado ($ y CO₂); cupones con QR y vencimiento.
@@ -46,8 +46,8 @@ Es un sitio estático (sin build). En la app: Premium → “Tu semana” muestr
 
 ## Modelo de residuos
 
-- Android usa `model_unquant.tflite` tal cual (TensorFlow Lite).
-- iOS usa `WasteClassifier.mlpackage`, convertido con `shared/tools/convert_tflite_to_coreml.py` (misma red, diferencia máxima con TFLite: 0.00002). Si reentrenan el modelo en Teachable Machine, vuelvan a correr ese script.
+- `model/model_unquant.tflite` y `model/labels.txt` son la fuente del clasificador Android de 3 clases; sus copias están en `PlanetGoAndroid/app/src/main/assets/`.
+- iOS todavía usa el `WasteClassifier.mlpackage` anterior de 10 clases. Para sincronizarlo con un modelo TFLite nuevo, conviértanlo con `shared/tools/convert_tflite_to_coreml.py` en un entorno compatible con Core ML y reemplacen el paquete de `PlanetGoiOS/PlanetGo/ML/`.
 
 ## Contenido
 

@@ -11,7 +11,7 @@ App Android de PlanetGo (Kotlin + Jetpack Compose). Paquete: `com.EcoBit.PlanetG
 
 ```
 app/src/main/
-  assets/        content.json (lecciones, quiz, residuos…), model_unquant.tflite, labels.txt
+  assets/        content.json (lecciones, quiz, residuos…), modelo TFLite y labels.txt (3 clases)
   java/com/EcoBit/PlanetGo/
     AppViewModel.kt      lógica de la app (perfiles, lecciones, racha, misiones, cupones, premium)
     data/                modelos, Firestore + modo demo, cálculo de huella
@@ -20,6 +20,8 @@ app/src/main/
     ui/mascot/Brote.kt   mascota animada (respira, parpadea, saluda, salta, habla)
     ui/screens/          pantallas
 ```
+
+El escáner Android reconoce actualmente `Baterias`, `Vidrio` y `Plastico`. El modelo y las etiquetas fuente están en `../model/`; al reemplazarlos, sincroniza ambos archivos con `app/src/main/assets/`.
 
 ## Firebase
 
