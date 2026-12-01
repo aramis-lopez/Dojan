@@ -1,0 +1,5006 @@
+{
+  "version": 1,
+  "topics": [
+    {
+      "id": "energia",
+      "title": "Energía",
+      "icon": "bulb",
+      "kidTitle": "Energía"
+    },
+    {
+      "id": "agua",
+      "title": "Agua",
+      "icon": "drop",
+      "kidTitle": "Agua"
+    },
+    {
+      "id": "aire",
+      "title": "Aire",
+      "icon": "wind",
+      "kidTitle": "Aire"
+    },
+    {
+      "id": "suelo",
+      "title": "Suelo",
+      "icon": "sprout",
+      "kidTitle": "Suelo"
+    }
+  ],
+  "bins": [
+    {
+      "id": "organico",
+      "title": "Orgánicos",
+      "kidTitle": "Restos de comida y plantas",
+      "color": "green",
+      "icon": "leaf",
+      "desc": "Restos que se descomponen: comida, cáscaras, café y hojas. Se convierten en composta."
+    },
+    {
+      "id": "reciclable",
+      "title": "Reciclables",
+      "kidTitle": "Se vuelve a usar",
+      "color": "blue",
+      "icon": "recycle",
+      "desc": "Materiales que pueden volver a fabricarse: PET, latas, vidrio, papel y cartón limpios y secos."
+    },
+    {
+      "id": "noreciclable",
+      "title": "No reciclables",
+      "kidTitle": "Basura",
+      "color": "gray",
+      "icon": "trash",
+      "desc": "Lo que ya no se puede aprovechar: servilletas usadas, envolturas sucias o unicel."
+    },
+    {
+      "id": "especial",
+      "title": "Manejo especial",
+      "kidTitle": "Lugar especial",
+      "color": "orange",
+      "icon": "battery",
+      "desc": "Residuos que contaminan si se tiran: pilas, electrónicos, focos, medicamentos y aceite. Van a puntos de acopio."
+    },
+    {
+      "id": "donar",
+      "title": "Donar o reusar",
+      "kidTitle": "Regálalo",
+      "color": "purple",
+      "icon": "heart",
+      "desc": "Cosas que aún sirven, como ropa y zapatos: dónalas, intercámbialas o repáralas antes de tirarlas."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "energia-a0",
+      "topic": "energia",
+      "audience": "adult",
+      "title": "¿De dónde viene tu luz?",
+      "icon": "factory",
+      "habit": {
+        "text": "Plancha y lava en bloque, no en ratos",
+        "pesosMes": 20,
+        "kgMes": 2
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "La luz también genera CO₂",
+          "text": "En México la mayor parte de la electricidad se produce quemando gas natural y otros combustibles. Por eso cada kWh que usas en casa genera cerca de 0.44 kg de CO₂, aunque en tu casa no salga humo.",
+          "icon": "factory"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué mide el kWh de tu recibo?",
+          "options": [
+            {
+              "text": "La energía que usaste",
+              "icon": "bolt"
+            },
+            {
+              "text": "Cuántos focos tienes",
+              "icon": "bulb"
+            },
+            {
+              "text": "El voltaje de tu casa",
+              "icon": "plug"
+            }
+          ],
+          "answer": 0,
+          "explain": "1 kWh es usar 1,000 watts durante una hora. Un foco LED de 10 W tarda 100 horas en gastarlo."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Si en tu casa no sale humo, tu consumo de luz no genera CO₂.",
+          "answer": false,
+          "explain": "El CO₂ se genera en la planta eléctrica, lejos de tu casa."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué aparato gasta más en una hora?",
+          "options": [
+            {
+              "text": "Plancha (1,000 W)",
+              "icon": "tools"
+            },
+            {
+              "text": "Foco LED (10 W)",
+              "icon": "bulb"
+            },
+            {
+              "text": "Cargador de celular (5 W)",
+              "icon": "plug"
+            }
+          ],
+          "answer": 0,
+          "explain": "Los aparatos que calientan (plancha, secadora, horno) son los que más energía usan."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ahorra o gasta?",
+          "card": {
+            "text": "Planchar toda la ropa de la semana en una sola vez",
+            "icon": "tools"
+          },
+          "left": "Ahorra",
+          "right": "Gasta",
+          "answer": "left",
+          "explain": "La plancha gasta mucho al calentarse; hacerlo de una vez evita recalentarla."
+        }
+      ]
+    },
+    {
+      "id": "energia-a1",
+      "topic": "energia",
+      "audience": "adult",
+      "title": "Fantasmas de energía",
+      "icon": "plug",
+      "habit": {
+        "text": "Desconecta cargadores y aparatos en espera",
+        "pesosMes": 40,
+        "kgMes": 4.5
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "El consumo fantasma",
+          "text": "Teles, módems, consolas y cargadores siguen usando energía apagados o en espera. Ese gasto “fantasma” puede llegar al 10% de tu recibo.",
+          "icon": "plug"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ahorra o gasta?",
+          "card": {
+            "text": "Cargador conectado sin celular",
+            "icon": "plug"
+          },
+          "left": "Ahorra",
+          "right": "Gasta",
+          "answer": "right",
+          "explain": "Aunque no cargue nada, sigue consumiendo un poquito de luz todo el día."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "La tele con la lucecita roja encendida sigue gastando luz.",
+          "answer": true,
+          "explain": "Los aparatos en espera pueden ser hasta el 10% de tu recibo."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué te ayuda a apagar varios aparatos de un jalón?",
+          "options": [
+            {
+              "text": "Multicontacto con interruptor",
+              "icon": "plug"
+            },
+            {
+              "text": "Dejar todo conectado",
+              "icon": "bolt"
+            },
+            {
+              "text": "Desconectar el refri",
+              "icon": "fridge"
+            }
+          ],
+          "answer": 0,
+          "explain": "Un multicontacto con botón apaga la tele, el módem y la consola en un segundo."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ahorra o gasta?",
+          "card": {
+            "text": "Apagar el multicontacto antes de dormir",
+            "icon": "clock"
+          },
+          "left": "Ahorra",
+          "right": "Gasta",
+          "answer": "left",
+          "explain": "Así cortas el consumo fantasma durante 8 horas cada noche."
+        }
+      ]
+    },
+    {
+      "id": "energia-a2",
+      "topic": "energia",
+      "audience": "adult",
+      "title": "Luz inteligente",
+      "icon": "bulb",
+      "habit": {
+        "text": "Cambia tus focos a LED",
+        "pesosMes": 60,
+        "kgMes": 7
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Focos LED",
+          "text": "Un foco LED da la misma luz que uno incandescente con hasta 80% menos energía y dura años. Cambiar primero los focos que más usas es de los ahorros más rápidos.",
+          "icon": "bulb"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué foco gasta menos luz?",
+          "options": [
+            {
+              "text": "LED",
+              "icon": "bulb"
+            },
+            {
+              "text": "Incandescente",
+              "icon": "fire"
+            },
+            {
+              "text": "Halógeno",
+              "icon": "sun"
+            }
+          ],
+          "answer": 0,
+          "explain": "Un LED usa hasta 80% menos energía que un foco tradicional."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Abrir cortinas y aprovechar el sol del día te ayuda a pagar menos.",
+          "answer": true,
+          "explain": "La luz natural es gratis y no genera CO₂."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ahorra o gasta?",
+          "card": {
+            "text": "Foco prendido en un cuarto vacío",
+            "icon": "bulb"
+          },
+          "left": "Ahorra",
+          "right": "Gasta",
+          "answer": "right",
+          "explain": "Apagar al salir es el hábito más fácil para bajar tu recibo."
+        },
+        {
+          "type": "choice",
+          "prompt": "Un foco LED dura aproximadamente…",
+          "options": [
+            {
+              "text": "Unos 15 años",
+              "icon": "clock"
+            },
+            {
+              "text": "Un año",
+              "icon": "clock"
+            },
+            {
+              "text": "Un mes",
+              "icon": "clock"
+            }
+          ],
+          "answer": 0,
+          "explain": "Duran unas 15,000 horas: cuestan más al inicio pero se pagan solos."
+        }
+      ]
+    },
+    {
+      "id": "energia-a4",
+      "topic": "energia",
+      "audience": "adult",
+      "title": "Lee tu recibo de CFE",
+      "icon": "paper",
+      "habit": {
+        "text": "Compara tu recibo con el bimestre anterior",
+        "pesosMes": 50,
+        "kgMes": 3
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Tu recibo cuenta una historia",
+          "text": "El recibo doméstico de CFE es bimestral: muestra los kWh de 2 meses, tu historial y en qué escalón de tarifa quedaste (básico, intermedio o excedente). Compararlo con el bimestre anterior es la forma más fácil de saber si vas mejorando.",
+          "icon": "paper"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Cada cuánto llega el recibo de luz de una casa?",
+          "options": [
+            {
+              "text": "Cada dos meses",
+              "icon": "clock"
+            },
+            {
+              "text": "Cada semana",
+              "icon": "clock"
+            },
+            {
+              "text": "Cada año",
+              "icon": "clock"
+            }
+          ],
+          "answer": 0,
+          "explain": "Por eso PlanetGo divide tu recibo entre 2 para calcular la huella mensual."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "El kWh cuesta más cuando pasas del consumo básico al intermedio y al excedente.",
+          "answer": true,
+          "explain": "Los primeros kWh son los más baratos; los últimos, los más caros."
+        },
+        {
+          "type": "choice",
+          "prompt": "Tu consumo subió mucho este bimestre. ¿Qué revisas primero?",
+          "options": [
+            {
+              "text": "Aparatos que calientan o enfrían",
+              "icon": "fan"
+            },
+            {
+              "text": "El color de tus focos",
+              "icon": "bulb"
+            },
+            {
+              "text": "El día en que llega el recibo",
+              "icon": "clock"
+            }
+          ],
+          "answer": 0,
+          "explain": "Aire acondicionado, calentadores y secadoras suelen explicar los saltos grandes."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o no ayuda?",
+          "card": {
+            "text": "Comparar tu recibo con el del mismo bimestre del año pasado",
+            "icon": "paper"
+          },
+          "left": "Ayuda",
+          "right": "No ayuda",
+          "answer": "left",
+          "explain": "Así comparas temporadas iguales: calor con calor."
+        }
+      ]
+    },
+    {
+      "id": "energia-a3",
+      "topic": "energia",
+      "audience": "adult",
+      "title": "Refri y lavadora",
+      "icon": "fridge",
+      "habit": {
+        "text": "Usa la lavadora solo con carga completa",
+        "pesosMes": 80,
+        "kgMes": 9
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Los aparatos que más trabajan",
+          "text": "El refri funciona las 24 horas y la lavadora usa energía para mover y a veces calentar agua. Pequeños hábitos con ellos se notan en el recibo.",
+          "icon": "fridge"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Meter comida caliente al refri lo hace trabajar más.",
+          "answer": true,
+          "explain": "Deja que se entibie primero: el motor descansa y tú ahorras."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Cuándo conviene usar la lavadora?",
+          "options": [
+            {
+              "text": "Con carga completa",
+              "icon": "washer"
+            },
+            {
+              "text": "Con dos prendas",
+              "icon": "shirt"
+            },
+            {
+              "text": "Todos los días",
+              "icon": "clock"
+            }
+          ],
+          "answer": 0,
+          "explain": "Menos ciclos = menos luz y menos agua."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ahorra o gasta?",
+          "card": {
+            "text": "Abrir el refri muchas veces para ver qué hay",
+            "icon": "fridge"
+          },
+          "left": "Ahorra",
+          "right": "Gasta",
+          "answer": "right",
+          "explain": "Cada vez que lo abres, entra aire caliente y el motor se esfuerza."
+        },
+        {
+          "type": "choice",
+          "prompt": "Tu recibo de CFE sube mucho de precio cuando…",
+          "options": [
+            {
+              "text": "Te pasas del consumo básico",
+              "icon": "bolt"
+            },
+            {
+              "text": "Usas luz de noche",
+              "icon": "clock"
+            },
+            {
+              "text": "Usas focos LED",
+              "icon": "bulb"
+            }
+          ],
+          "answer": 0,
+          "explain": "La tarifa es escalonada: básico, intermedio y excedente. Quedarte en el básico ahorra mucho."
+        }
+      ]
+    },
+    {
+      "id": "energia-a6",
+      "topic": "energia",
+      "audience": "adult",
+      "title": "Clima en casa",
+      "icon": "ice",
+      "habit": {
+        "text": "Usa el aire acondicionado entre 24 y 26 °C",
+        "pesosMes": 150,
+        "kgMes": 15
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Frescos sin derrochar",
+          "text": "El aire acondicionado puede ser lo que más gasta en tu casa. Cada grado más frío aumenta el consumo; ponerlo entre 24 y 26 °C, cerrar puertas y tapar el sol directo reduce mucho el gasto.",
+          "icon": "ice"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿A qué temperatura conviene el aire acondicionado?",
+          "options": [
+            {
+              "text": "Entre 24 y 26 °C",
+              "icon": "ice"
+            },
+            {
+              "text": "A 16 °C",
+              "icon": "ice"
+            },
+            {
+              "text": "Lo más frío posible",
+              "icon": "ice"
+            }
+          ],
+          "answer": 0,
+          "explain": "Es cómodo y evita que el equipo trabaje de más."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ahorra o gasta?",
+          "card": {
+            "text": "Cerrar cortinas en las horas de más sol",
+            "icon": "sun"
+          },
+          "left": "Ahorra",
+          "right": "Gasta",
+          "answer": "left",
+          "explain": "Bloquear el sol directo mantiene la casa más fresca."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Un ventilador usa mucha menos energía que un aire acondicionado.",
+          "answer": true,
+          "explain": "Un ventilador usa decenas de watts; un aire acondicionado, más de mil."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ahorra o gasta?",
+          "card": {
+            "text": "Dejar la puerta abierta con el aire encendido",
+            "icon": "home"
+          },
+          "left": "Ahorra",
+          "right": "Gasta",
+          "answer": "right",
+          "explain": "El aire frío se escapa y el equipo nunca descansa."
+        }
+      ]
+    },
+    {
+      "id": "energia-a7",
+      "topic": "energia",
+      "audience": "adult",
+      "title": "Reto: casa eficiente",
+      "icon": "star",
+      "habit": {
+        "text": "Elige 2 hábitos de energía para esta semana",
+        "pesosMes": 120,
+        "kgMes": 12
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "¡Reto final de energía!",
+          "text": "Usa todo lo que aprendiste. Piensa en tu propia casa al responder.",
+          "icon": "star"
+        },
+        {
+          "type": "choice",
+          "prompt": "Tu recibo subió 30% en verano. ¿Qué cambio ayuda más?",
+          "options": [
+            {
+              "text": "Subir el aire acondicionado a 25 °C",
+              "icon": "ice"
+            },
+            {
+              "text": "Cambiar un solo foco",
+              "icon": "bulb"
+            },
+            {
+              "text": "Desconectar el reloj del horno",
+              "icon": "clock"
+            }
+          ],
+          "answer": 0,
+          "explain": "Enfriar es de lo que más energía usa en temporada de calor."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué combinación ahorra más al mes?",
+          "options": [
+            {
+              "text": "LED + multicontacto apagado + lavadora llena",
+              "icon": "check"
+            },
+            {
+              "text": "Solo apagar la tele",
+              "icon": "tv"
+            },
+            {
+              "text": "Abrir el refri una vez menos al día",
+              "icon": "fridge"
+            }
+          ],
+          "answer": 0,
+          "explain": "Varios hábitos pequeños juntos suman mucho."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ahorra o gasta?",
+          "card": {
+            "text": "Secar la ropa al sol en vez de usar secadora",
+            "icon": "sun"
+          },
+          "left": "Ahorra",
+          "right": "Gasta",
+          "answer": "left",
+          "explain": "La secadora es de los aparatos que más energía usan."
+        },
+        {
+          "type": "choice",
+          "prompt": "Si ahorras 50 kWh al mes, ¿cuánto CO₂ evitas?",
+          "options": [
+            {
+              "text": "Unos 22 kg",
+              "icon": "cloud"
+            },
+            {
+              "text": "Unos 2 kg",
+              "icon": "cloud"
+            },
+            {
+              "text": "Unos 200 kg",
+              "icon": "cloud"
+            }
+          ],
+          "answer": 0,
+          "explain": "50 kWh × 0.44 kg = unos 22 kg de CO₂ al mes."
+        }
+      ],
+      "checkpoint": true
+    },
+    {
+      "id": "energia-k0",
+      "topic": "energia",
+      "audience": "kid",
+      "title": "¿Qué es la energía?",
+      "icon": "bolt",
+      "habit": {
+        "text": "Apagar la luz al salir",
+        "pesosMes": 10,
+        "kgMes": 1
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "¡La energía nos mueve!",
+          "text": "La energía hace que las cosas funcionen: prende la luz, enfría el refri y hace sonar la tele. Para hacerla, muchas veces se quema combustible y sale un humo invisible que calienta al planeta.",
+          "icon": "bolt"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué necesita energía eléctrica?",
+          "options": [
+            {
+              "text": "La tele",
+              "icon": "tv"
+            },
+            {
+              "text": "Una piedra",
+              "icon": "home"
+            },
+            {
+              "text": "Un árbol",
+              "icon": "tree"
+            }
+          ],
+          "answer": 0,
+          "explain": "¡La tele se conecta para funcionar!"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Para hacer electricidad a veces se quema combustible.",
+          "answer": true,
+          "explain": "Por eso ahorrar luz también cuida el aire."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ahorra o gasta?",
+          "card": {
+            "text": "Prender todas las luces de la casa",
+            "icon": "bulb"
+          },
+          "left": "Ahorra",
+          "right": "Gasta",
+          "answer": "right",
+          "explain": "Solo prendemos las luces que usamos."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Quién nos regala luz y calor gratis?",
+          "options": [
+            {
+              "text": "El sol",
+              "icon": "sun"
+            },
+            {
+              "text": "La tele",
+              "icon": "tv"
+            },
+            {
+              "text": "El refri",
+              "icon": "fridge"
+            }
+          ],
+          "answer": 0,
+          "explain": "¡Sin pagar y sin humo!"
+        }
+      ]
+    },
+    {
+      "id": "energia-k1",
+      "topic": "energia",
+      "audience": "kid",
+      "title": "Apaga la luz",
+      "icon": "bulb",
+      "habit": {
+        "text": "Apagar la luz al salir",
+        "pesosMes": 15,
+        "kgMes": 1.5
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "¡Clic!",
+          "text": "Cada foco prendido usa energía. Si nadie está en el cuarto, la luz puede descansar.",
+          "icon": "bulb"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ahorra o gasta?",
+          "card": {
+            "text": "Luz prendida sin nadie en el cuarto",
+            "icon": "bulb"
+          },
+          "left": "Ahorra",
+          "right": "Gasta",
+          "answer": "right",
+          "explain": "¡Si nadie está, la luz puede descansar!"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Si apago la luz al salir, ayudo al planeta.",
+          "answer": true,
+          "explain": "¡Exacto! Cada luz apagada cuenta."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué hacemos al salir del cuarto?",
+          "options": [
+            {
+              "text": "Apagar la luz",
+              "icon": "bulb"
+            },
+            {
+              "text": "Dejarla prendida",
+              "icon": "sun"
+            },
+            {
+              "text": "Prender la tele",
+              "icon": "tv"
+            }
+          ],
+          "answer": 0,
+          "explain": "¡Clic! Y listo, ya eres guardián de la energía."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ahorra o gasta?",
+          "card": {
+            "text": "Abrir la cortina para que entre el sol",
+            "icon": "sun"
+          },
+          "left": "Ahorra",
+          "right": "Gasta",
+          "answer": "left",
+          "explain": "¡El sol nos presta su luz gratis!"
+        }
+      ]
+    },
+    {
+      "id": "energia-k2",
+      "topic": "energia",
+      "audience": "kid",
+      "title": "Cazafantasmas",
+      "icon": "plug",
+      "habit": {
+        "text": "Desconectar cargadores",
+        "pesosMes": 10,
+        "kgMes": 1
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Fantasmitas",
+          "text": "Hay aparatos que siguen comiendo energía aunque no los uses, ¡como fantasmitas! Los reconoces por su lucecita encendida.",
+          "icon": "plug"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Los aparatos conectados sin usar son como fantasmitas que comen energía.",
+          "answer": true,
+          "explain": "¡Sí! Por eso los cazamos desconectándolos."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ahorra o gasta?",
+          "card": {
+            "text": "Desconectar el cargador cuando ya terminó",
+            "icon": "plug"
+          },
+          "left": "Ahorra",
+          "right": "Gasta",
+          "answer": "left",
+          "explain": "¡Fantasma atrapado!"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Cuál es un fantasma de energía?",
+          "options": [
+            {
+              "text": "Tele apagada con lucecita roja",
+              "icon": "tv"
+            },
+            {
+              "text": "Una planta",
+              "icon": "plant"
+            },
+            {
+              "text": "Un libro",
+              "icon": "paper"
+            }
+          ],
+          "answer": 0,
+          "explain": "La lucecita roja significa que sigue comiendo energía."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ahorra o gasta?",
+          "card": {
+            "text": "Tele prendida sin que nadie la vea",
+            "icon": "tv"
+          },
+          "left": "Ahorra",
+          "right": "Gasta",
+          "answer": "right",
+          "explain": "Si nadie la ve, ¡a dormir tele!"
+        }
+      ]
+    },
+    {
+      "id": "energia-k4",
+      "topic": "energia",
+      "audience": "kid",
+      "title": "Aparatos glotones",
+      "icon": "fridge",
+      "habit": {
+        "text": "Cerrar rápido la puerta del refri",
+        "pesosMes": 10,
+        "kgMes": 1
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Los glotones de energía",
+          "text": "Algunos aparatos comen mucha energía: los que calientan o enfrían, como el horno, la secadora o el aire acondicionado.",
+          "icon": "fridge"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Cuál es más glotón?",
+          "options": [
+            {
+              "text": "El horno",
+              "icon": "fire"
+            },
+            {
+              "text": "Un foco LED",
+              "icon": "bulb"
+            },
+            {
+              "text": "Un cargador",
+              "icon": "plug"
+            }
+          ],
+          "answer": 0,
+          "explain": "¡Calentar necesita mucha energía!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ahorra o gasta?",
+          "card": {
+            "text": "Cerrar rápido la puerta del refri",
+            "icon": "fridge"
+          },
+          "left": "Ahorra",
+          "right": "Gasta",
+          "answer": "left",
+          "explain": "¡Así el frío no se escapa!"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Dejar la puerta del refri abierta lo hace trabajar más.",
+          "answer": true,
+          "explain": "Se calienta y tiene que esforzarse para enfriar otra vez."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ahorra o gasta?",
+          "card": {
+            "text": "Secar la ropa al sol",
+            "icon": "sun"
+          },
+          "left": "Ahorra",
+          "right": "Gasta",
+          "answer": "left",
+          "explain": "¡El sol la seca gratis!"
+        }
+      ]
+    },
+    {
+      "id": "energia-k3",
+      "topic": "energia",
+      "audience": "kid",
+      "title": "El sol es nuestro amigo",
+      "icon": "sun",
+      "habit": {
+        "text": "Jugar afuera con luz del sol",
+        "pesosMes": 10,
+        "kgMes": 1
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Energía del sol",
+          "text": "El sol nos da luz y calor gratis. Con paneles solares, ¡hasta puede hacer electricidad sin humo!",
+          "icon": "sun"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿De dónde viene la energía más limpia?",
+          "options": [
+            {
+              "text": "Del sol",
+              "icon": "sun"
+            },
+            {
+              "text": "De quemar basura",
+              "icon": "fire"
+            },
+            {
+              "text": "Del humo",
+              "icon": "smoke"
+            }
+          ],
+          "answer": 0,
+          "explain": "El sol y el viento dan energía sin ensuciar el aire."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Los paneles solares usan la luz del sol para hacer electricidad.",
+          "answer": true,
+          "explain": "¡Son como hojas gigantes que comen sol!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ahorra o gasta?",
+          "card": {
+            "text": "Jugar afuera en vez de ver la tele",
+            "icon": "sun"
+          },
+          "left": "Ahorra",
+          "right": "Gasta",
+          "answer": "left",
+          "explain": "¡Y además te diviertes un montón!"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "A veces la electricidad se hace quemando petróleo y eso ensucia el aire.",
+          "answer": true,
+          "explain": "Por eso ahorrar luz también cuida el aire."
+        }
+      ]
+    },
+    {
+      "id": "energia-k6",
+      "topic": "energia",
+      "audience": "kid",
+      "title": "Frescos sin gastar",
+      "icon": "fan",
+      "habit": {
+        "text": "Abrir ventanas en vez de prender el aire",
+        "pesosMes": 10,
+        "kgMes": 1
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "¡Qué calor!",
+          "text": "Cuando hace calor podemos refrescarnos sin gastar tanta energía: abrir ventanas, usar ropa fresca, tomar agua y cerrar las cortinas cuando pega el sol.",
+          "icon": "fan"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué te refresca sin gastar luz?",
+          "options": [
+            {
+              "text": "Tomar agua y usar ropa fresca",
+              "icon": "cup"
+            },
+            {
+              "text": "Prender el horno",
+              "icon": "fire"
+            },
+            {
+              "text": "Taparte con cobijas",
+              "icon": "home"
+            }
+          ],
+          "answer": 0,
+          "explain": "¡Fresquito y sin gastar!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ahorra o gasta?",
+          "card": {
+            "text": "Cerrar la cortina cuando pega el sol",
+            "icon": "sun"
+          },
+          "left": "Ahorra",
+          "right": "Gasta",
+          "answer": "left",
+          "explain": "La casa se queda más fresca."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Un ventilador gasta menos que un aire acondicionado.",
+          "answer": true,
+          "explain": "¡Muchísimo menos!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ahorra o gasta?",
+          "card": {
+            "text": "Dejar el ventilador prendido en un cuarto vacío",
+            "icon": "fan"
+          },
+          "left": "Ahorra",
+          "right": "Gasta",
+          "answer": "right",
+          "explain": "Si no hay nadie, ¡a apagarlo!"
+        }
+      ]
+    },
+    {
+      "id": "energia-k7",
+      "topic": "energia",
+      "audience": "kid",
+      "title": "Reto: guardián de la energía",
+      "icon": "star",
+      "habit": {
+        "text": "Cazar fantasmas de energía en casa",
+        "pesosMes": 10,
+        "kgMes": 2
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "¡Reto final!",
+          "text": "Demuestra todo lo que sabes de energía. ¡Tú puedes!",
+          "icon": "star"
+        },
+        {
+          "type": "choice",
+          "prompt": "Sales de tu cuarto. ¿Qué haces?",
+          "options": [
+            {
+              "text": "Apago la luz",
+              "icon": "bulb"
+            },
+            {
+              "text": "Prendo la tele",
+              "icon": "tv"
+            },
+            {
+              "text": "Dejo todo igual",
+              "icon": "home"
+            }
+          ],
+          "answer": 0,
+          "explain": "¡Clic! Guardián en acción."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ahorra o gasta?",
+          "card": {
+            "text": "Desconectar la consola cuando terminas de jugar",
+            "icon": "plug"
+          },
+          "left": "Ahorra",
+          "right": "Gasta",
+          "answer": "left",
+          "explain": "¡Fantasma atrapado!"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "El sol puede darnos electricidad con paneles solares.",
+          "answer": true,
+          "explain": "¡Energía limpia!"
+        },
+        {
+          "type": "choice",
+          "prompt": "Vas a dormir. ¿Qué apagas para cazar fantasmas?",
+          "options": [
+            {
+              "text": "La tele y la consola del enchufe",
+              "icon": "tv"
+            },
+            {
+              "text": "El refri",
+              "icon": "fridge"
+            },
+            {
+              "text": "Nada, todo se queda igual",
+              "icon": "home"
+            }
+          ],
+          "answer": 0,
+          "explain": "Desconectar lo que no usas de noche atrapa a los fantasmas."
+        }
+      ],
+      "checkpoint": true
+    },
+    {
+      "id": "agua-a0",
+      "topic": "agua",
+      "audience": "adult",
+      "title": "El agua en México",
+      "icon": "drop",
+      "habit": {
+        "text": "Llena un vaso para cepillarte los dientes",
+        "pesosMes": 20,
+        "kgMes": 1
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Un recurso que no sobra",
+          "text": "Muchas ciudades de México sufren escasez de agua. Además, bombearla, subirla al tinaco y calentarla gasta energía: ahorrar agua también reduce CO₂.",
+          "icon": "drop"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Calentar el agua para bañarte usa gas o electricidad.",
+          "answer": true,
+          "explain": "Una ducha más corta ahorra agua y energía al mismo tiempo."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Por qué ahorrar agua también reduce CO₂?",
+          "options": [
+            {
+              "text": "Bombearla y calentarla usa energía",
+              "icon": "bolt"
+            },
+            {
+              "text": "El agua es CO₂",
+              "icon": "drop"
+            },
+            {
+              "text": "No tiene relación",
+              "icon": "cloud"
+            }
+          ],
+          "answer": 0,
+          "explain": "Mover, tratar y calentar el agua requiere energía en todo el camino."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Dónde se usa más agua en una casa típica?",
+          "options": [
+            {
+              "text": "Regadera y escusado",
+              "icon": "shower"
+            },
+            {
+              "text": "El bebedero de la mascota",
+              "icon": "bear"
+            },
+            {
+              "text": "Lavarse las manos",
+              "icon": "faucet"
+            }
+          ],
+          "answer": 0,
+          "explain": "Bañarse y jalar el escusado suelen ser los mayores usos."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o desperdicia?",
+          "card": {
+            "text": "Llenar un vaso para cepillarte los dientes",
+            "icon": "cup"
+          },
+          "left": "Ayuda",
+          "right": "Desperdicia",
+          "answer": "left",
+          "explain": "Con un vaso usas menos de medio litro."
+        }
+      ]
+    },
+    {
+      "id": "agua-a1",
+      "topic": "agua",
+      "audience": "adult",
+      "title": "La ducha",
+      "icon": "shower",
+      "habit": {
+        "text": "Duchas de 5 minutos",
+        "pesosMes": 45,
+        "kgMes": 5
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "La regadera",
+          "text": "Una regadera común tira alrededor de 10 litros por minuto. El agua caliente usa gas o electricidad, así que cada minuto menos ahorra dos veces.",
+          "icon": "shower"
+        },
+        {
+          "type": "choice",
+          "prompt": "Una ducha de 10 minutos usa aproximadamente…",
+          "options": [
+            {
+              "text": "100 litros",
+              "icon": "drop"
+            },
+            {
+              "text": "10 litros",
+              "icon": "drop"
+            },
+            {
+              "text": "1,000 litros",
+              "icon": "drop"
+            }
+          ],
+          "answer": 0,
+          "explain": "Una regadera normal tira unos 10 litros por minuto."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Cerrar la llave mientras te enjabonas ahorra agua y gas.",
+          "answer": true,
+          "explain": "Menos agua caliente = menos gas en el boiler."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ahorra o gasta?",
+          "card": {
+            "text": "Juntar en una cubeta el agua fría antes de que salga caliente",
+            "icon": "bucket"
+          },
+          "left": "Ahorra",
+          "right": "Gasta",
+          "answer": "left",
+          "explain": "Esa agua sirve para el escusado o las plantas."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué ahorra más agua?",
+          "options": [
+            {
+              "text": "Ducha de 5 minutos",
+              "icon": "shower"
+            },
+            {
+              "text": "Tina llena",
+              "icon": "bucket"
+            },
+            {
+              "text": "Ducha de 20 minutos",
+              "icon": "clock"
+            }
+          ],
+          "answer": 0,
+          "explain": "Con 5 minutos usas la mitad que en 10."
+        }
+      ]
+    },
+    {
+      "id": "agua-a2",
+      "topic": "agua",
+      "audience": "adult",
+      "title": "Caza fugas",
+      "icon": "faucet",
+      "habit": {
+        "text": "Revisa y repara fugas",
+        "pesosMes": 50,
+        "kgMes": 2
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Fugas silenciosas",
+          "text": "Las fugas trabajan día y noche: una llave que gotea o un escusado que no cierra bien pueden desperdiciar cientos de litros al mes sin que lo notes.",
+          "icon": "faucet"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Una llave que gotea puede tirar más de 30 litros al día.",
+          "answer": true,
+          "explain": "¡Son casi 1,000 litros al mes por una gotita!"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Cómo detectas una fuga en el escusado?",
+          "options": [
+            {
+              "text": "Gotas de colorante en el tanque",
+              "icon": "drop"
+            },
+            {
+              "text": "Escuchando la radio",
+              "icon": "tv"
+            },
+            {
+              "text": "No se puede saber",
+              "icon": "toilet"
+            }
+          ],
+          "answer": 0,
+          "explain": "Si el color aparece en la taza sin jalar, hay fuga."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ahorra o gasta?",
+          "card": {
+            "text": "Escusado que no deja de sonar",
+            "icon": "toilet"
+          },
+          "left": "Ahorra",
+          "right": "Gasta",
+          "answer": "right",
+          "explain": "Ese sonido es agua yéndose sin parar. Revisa el flotador."
+        },
+        {
+          "type": "choice",
+          "prompt": "Si ves una fuga en la calle, ¿qué haces?",
+          "options": [
+            {
+              "text": "Reportarla al organismo de agua",
+              "icon": "phone"
+            },
+            {
+              "text": "Nada",
+              "icon": "clock"
+            },
+            {
+              "text": "Avisar en la tienda",
+              "icon": "store"
+            }
+          ],
+          "answer": 0,
+          "explain": "Un reporte rápido salva miles de litros."
+        }
+      ]
+    },
+    {
+      "id": "agua-a4",
+      "topic": "agua",
+      "audience": "adult",
+      "title": "Agua en la cocina",
+      "icon": "cup",
+      "habit": {
+        "text": "Enjabona los trastes con la llave cerrada",
+        "pesosMes": 40,
+        "kgMes": 2
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "La cocina también cuenta",
+          "text": "Lavar trastes bajo el chorro puede gastar más de 100 litros. Cerrar la llave mientras enjabonas o usar una tina reduce el gasto a una fracción.",
+          "icon": "cup"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Cuál es la forma más ahorradora de lavar trastes a mano?",
+          "options": [
+            {
+              "text": "Enjabonar con la llave cerrada y luego enjuagar",
+              "icon": "faucet"
+            },
+            {
+              "text": "Lavar cada plato bajo el chorro",
+              "icon": "drop"
+            },
+            {
+              "text": "Enjuagar todo dos veces",
+              "icon": "bucket"
+            }
+          ],
+          "answer": 0,
+          "explain": "Cerrar la llave mientras enjabonas es el truco principal."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "El agua con la que lavas verduras puede reusarse para regar.",
+          "answer": true,
+          "explain": "Si no tiene jabón, a tus plantas les encanta."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o desperdicia?",
+          "card": {
+            "text": "Descongelar carne bajo el chorro de agua",
+            "icon": "meat"
+          },
+          "left": "Ayuda",
+          "right": "Desperdicia",
+          "answer": "right",
+          "explain": "Mejor sácala del congelador la noche anterior."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué hacer con el aceite de cocina usado?",
+          "options": [
+            {
+              "text": "Guardarlo en una botella y llevarlo a acopio",
+              "icon": "bottle"
+            },
+            {
+              "text": "Tirarlo al fregadero",
+              "icon": "drop"
+            },
+            {
+              "text": "Echarlo al jardín",
+              "icon": "plant"
+            }
+          ],
+          "answer": 0,
+          "explain": "Un litro de aceite puede contaminar miles de litros de agua."
+        }
+      ]
+    },
+    {
+      "id": "agua-a3",
+      "topic": "agua",
+      "audience": "adult",
+      "title": "Tinaco, patio y jardín",
+      "icon": "plant",
+      "habit": {
+        "text": "Reusa agua para patio y plantas",
+        "pesosMes": 30,
+        "kgMes": 1.5
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Agua de reúso",
+          "text": "No toda el agua tiene que ser potable: la de la lavadora, la que juntas antes de bañarte o la de lavar verduras sirve para pisos, patio y plantas.",
+          "icon": "bucket"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Cuál es la mejor hora para regar?",
+          "options": [
+            {
+              "text": "Temprano o de noche",
+              "icon": "clock"
+            },
+            {
+              "text": "Al mediodía",
+              "icon": "sun"
+            }
+          ],
+          "answer": 0,
+          "explain": "Con menos sol, el agua no se evapora y llega a la raíz."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Lavar el coche con cubeta en vez de manguera ahorra cientos de litros.",
+          "answer": true,
+          "explain": "Con manguera se pueden ir hasta 400 litros."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o desperdicia?",
+          "card": {
+            "text": "Barrer la banqueta con manguera",
+            "icon": "faucet"
+          },
+          "left": "Ayuda",
+          "right": "Desperdicia",
+          "answer": "right",
+          "explain": "La escoba hace el mismo trabajo sin gastar agua."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o desperdicia?",
+          "card": {
+            "text": "Reusar el agua de la lavadora para el patio",
+            "icon": "washer"
+          },
+          "left": "Ayuda",
+          "right": "Desperdicia",
+          "answer": "left",
+          "explain": "El agua jabonosa es perfecta para lavar pisos."
+        }
+      ]
+    },
+    {
+      "id": "agua-a6",
+      "topic": "agua",
+      "audience": "adult",
+      "title": "Agua que no se ve",
+      "icon": "shirt",
+      "habit": {
+        "text": "Alarga la vida de tu ropa o cómprala de segunda mano",
+        "pesosMes": 100,
+        "kgMes": 5
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Huella hídrica",
+          "text": "Casi todo lo que compras necesitó agua para fabricarse: una playera de algodón puede requerir miles de litros, y la carne de res mucha más agua que las verduras.",
+          "icon": "shirt"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué necesita más agua para producirse?",
+          "options": [
+            {
+              "text": "1 kg de carne de res",
+              "icon": "meat"
+            },
+            {
+              "text": "1 kg de jitomate",
+              "icon": "apple"
+            },
+            {
+              "text": "1 kg de frijol",
+              "icon": "beans"
+            }
+          ],
+          "answer": 0,
+          "explain": "La res necesita agua para su alimento durante años."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Usar tu ropa más tiempo ahorra agua, aunque no la veas.",
+          "answer": true,
+          "explain": "Cada prenda que no compras ahorra el agua de fabricarla."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o desperdicia?",
+          "card": {
+            "text": "Comprar ropa de segunda mano",
+            "icon": "shirt"
+          },
+          "left": "Ayuda",
+          "right": "Desperdicia",
+          "answer": "left",
+          "explain": "Le das otra vida y evitas producir una nueva."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué es la huella hídrica?",
+          "options": [
+            {
+              "text": "El agua total usada para hacer algo",
+              "icon": "drop"
+            },
+            {
+              "text": "La marca que deja el agua en el piso",
+              "icon": "home"
+            },
+            {
+              "text": "Lo que marca tu medidor",
+              "icon": "clock"
+            }
+          ],
+          "answer": 0,
+          "explain": "Incluye el agua “invisible” de la producción."
+        }
+      ]
+    },
+    {
+      "id": "agua-a7",
+      "topic": "agua",
+      "audience": "adult",
+      "title": "Reto: hogar sin desperdicio",
+      "icon": "star",
+      "habit": {
+        "text": "Pon una meta familiar de duchas de 5 minutos",
+        "pesosMes": 80,
+        "kgMes": 4
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "¡Reto final de agua!",
+          "text": "Imagina que los medidores de PlanetGo detectan algo en tu casa. ¿Qué harías?",
+          "icon": "star"
+        },
+        {
+          "type": "choice",
+          "prompt": "El medidor marca consumo de madrugada, cuando todos duermen. ¿Qué pasa?",
+          "options": [
+            {
+              "text": "Probablemente hay una fuga",
+              "icon": "faucet"
+            },
+            {
+              "text": "Es normal",
+              "icon": "clock"
+            },
+            {
+              "text": "El medidor está fallando siempre",
+              "icon": "tools"
+            }
+          ],
+          "answer": 0,
+          "explain": "Si nadie usa agua y el flujo no es cero, revisa escusado y llaves."
+        },
+        {
+          "type": "choice",
+          "prompt": "Tu familia se baña 15 minutos cada quien. ¿Qué meta propones?",
+          "options": [
+            {
+              "text": "Bajar a 5 minutos con una canción",
+              "icon": "shower"
+            },
+            {
+              "text": "Bañarse a escondidas cada tercer día",
+              "icon": "clock"
+            },
+            {
+              "text": "Cambiar de regadera cada mes",
+              "icon": "tools"
+            }
+          ],
+          "answer": 0,
+          "explain": "Una meta clara y divertida funciona mejor."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Una fuga pequeña en el escusado puede gastar más agua que toda la familia bañándose.",
+          "answer": true,
+          "explain": "Las fugas trabajan las 24 horas."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o desperdicia?",
+          "card": {
+            "text": "Lavar el coche con cubeta y trapo",
+            "icon": "car"
+          },
+          "left": "Ayuda",
+          "right": "Desperdicia",
+          "answer": "left",
+          "explain": "Usas unos cuantos litros en vez de cientos."
+        }
+      ],
+      "checkpoint": true
+    },
+    {
+      "id": "agua-k0",
+      "topic": "agua",
+      "audience": "kid",
+      "title": "¿De dónde viene el agua?",
+      "icon": "drop",
+      "habit": {
+        "text": "Usar un vaso al cepillarse",
+        "pesosMes": 5,
+        "kgMes": 0.5
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "El viaje del agua",
+          "text": "El agua viene de ríos, lagos y de debajo de la tierra. Viaja por tubos larguísimos hasta el tinaco de tu casa. ¡Por eso cada gota es valiosa!",
+          "icon": "drop"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Dónde se guarda el agua en muchas casas?",
+          "options": [
+            {
+              "text": "En el tinaco",
+              "icon": "home"
+            },
+            {
+              "text": "En el refri",
+              "icon": "fridge"
+            },
+            {
+              "text": "En la tele",
+              "icon": "tv"
+            }
+          ],
+          "answer": 0,
+          "explain": "¡Arriba en el techo, lista para usarse!"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "El agua dulce para tomar es poquita comparada con toda el agua del planeta.",
+          "answer": true,
+          "explain": "La mayoría es salada, del mar."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o desperdicia?",
+          "card": {
+            "text": "Usar un vaso al cepillarte los dientes",
+            "icon": "cup"
+          },
+          "left": "Ayuda",
+          "right": "Desperdicia",
+          "answer": "left",
+          "explain": "¡Gotitas salvadas!"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué pasa si se desperdicia mucha agua?",
+          "options": [
+            {
+              "text": "Puede faltar para todos",
+              "icon": "drop"
+            },
+            {
+              "text": "Llueven dulces",
+              "icon": "star"
+            },
+            {
+              "text": "Nada",
+              "icon": "check"
+            }
+          ],
+          "answer": 0,
+          "explain": "Por eso la cuidamos entre todos."
+        }
+      ]
+    },
+    {
+      "id": "agua-k1",
+      "topic": "agua",
+      "audience": "kid",
+      "title": "Gotita viajera",
+      "icon": "drop",
+      "habit": {
+        "text": "Cerrar la llave al cepillarse",
+        "pesosMes": 10,
+        "kgMes": 0.5
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "¡Gotita!",
+          "text": "El agua viaja muy lejos para llegar a tu casa. Si cerramos la llave cuando no la usamos, ¡no se desperdicia!",
+          "icon": "drop"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "El agua que usamos viene de ríos y de debajo de la tierra.",
+          "answer": true,
+          "explain": "¡Viaja muuucho para llegar a tu casa!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o desperdicia?",
+          "card": {
+            "text": "Cerrar la llave al lavarte los dientes",
+            "icon": "faucet"
+          },
+          "left": "Ayuda",
+          "right": "Desperdicia",
+          "answer": "left",
+          "explain": "¡Gotita salvada!"
+        },
+        {
+          "type": "choice",
+          "prompt": "Si dejas la llave abierta al cepillarte, se va…",
+          "options": [
+            {
+              "text": "¡Una cubeta entera!",
+              "icon": "bucket"
+            },
+            {
+              "text": "Una gotita",
+              "icon": "drop"
+            },
+            {
+              "text": "Nada",
+              "icon": "check"
+            }
+          ],
+          "answer": 0,
+          "explain": "Por eso la cerramos mientras nos cepillamos."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o desperdicia?",
+          "card": {
+            "text": "Jugar con la manguera abierta mucho rato",
+            "icon": "faucet"
+          },
+          "left": "Ayuda",
+          "right": "Desperdicia",
+          "answer": "right",
+          "explain": "Mejor juega con una cubeta: ¡igual de divertido!"
+        }
+      ]
+    },
+    {
+      "id": "agua-k2",
+      "topic": "agua",
+      "audience": "kid",
+      "title": "Baños de campeón",
+      "icon": "shower",
+      "habit": {
+        "text": "Baño de una canción",
+        "pesosMes": 15,
+        "kgMes": 1
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Baño de campeón",
+          "text": "Un baño rápido usa mucha menos agua. ¡Elige tu canción favorita y termina antes de que acabe!",
+          "icon": "shower"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Cuánto dura un baño de campeón?",
+          "options": [
+            {
+              "text": "Lo que dura una canción",
+              "icon": "clock"
+            },
+            {
+              "text": "Una película",
+              "icon": "tv"
+            },
+            {
+              "text": "Todo el día",
+              "icon": "sun"
+            }
+          ],
+          "answer": 0,
+          "explain": "¡5 minutitos y quedas brillante!"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Cerrar la llave mientras me enjabono ayuda al planeta.",
+          "answer": true,
+          "explain": "¡Eres un súper ahorrador de agua!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o desperdicia?",
+          "card": {
+            "text": "Bañarte cantando una canción corta",
+            "icon": "shower"
+          },
+          "left": "Ayuda",
+          "right": "Desperdicia",
+          "answer": "left",
+          "explain": "¡Canta, enjabónate y listo!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o desperdicia?",
+          "card": {
+            "text": "Dejar la regadera abierta mientras juegas",
+            "icon": "shower"
+          },
+          "left": "Ayuda",
+          "right": "Desperdicia",
+          "answer": "right",
+          "explain": "El agua es un tesoro, ¡hay que cuidarla!"
+        }
+      ]
+    },
+    {
+      "id": "agua-k4",
+      "topic": "agua",
+      "audience": "kid",
+      "title": "Detectives de fugas",
+      "icon": "faucet",
+      "habit": {
+        "text": "Avisar a un adulto si algo gotea",
+        "pesosMes": 10,
+        "kgMes": 0.5
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "¡Detective del agua!",
+          "text": "Una fuga es agua que se escapa sin que nadie la use: una llave que gotea o un escusado que no deja de sonar. ¡Si encuentras una, avisa a un adulto!",
+          "icon": "faucet"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué es una fuga?",
+          "options": [
+            {
+              "text": "Agua que se escapa sin usarla",
+              "icon": "drop"
+            },
+            {
+              "text": "Un juego",
+              "icon": "heart"
+            },
+            {
+              "text": "Un pez",
+              "icon": "fish"
+            }
+          ],
+          "answer": 0,
+          "explain": "¡Exacto, detective!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o desperdicia?",
+          "card": {
+            "text": "Avisar a un adulto si una llave gotea",
+            "icon": "faucet"
+          },
+          "left": "Ayuda",
+          "right": "Desperdicia",
+          "answer": "left",
+          "explain": "¡Caso resuelto!"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Una gotita que cae todo el día puede llenar varias cubetas.",
+          "answer": true,
+          "explain": "¡Poquito a poquito se junta muchísimo!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o desperdicia?",
+          "card": {
+            "text": "Ignorar el escusado que hace ruido todo el tiempo",
+            "icon": "toilet"
+          },
+          "left": "Ayuda",
+          "right": "Desperdicia",
+          "answer": "right",
+          "explain": "Ese ruido es agua escapando. ¡Avisa!"
+        }
+      ]
+    },
+    {
+      "id": "agua-k3",
+      "topic": "agua",
+      "audience": "kid",
+      "title": "Ríos y mares felices",
+      "icon": "fish",
+      "habit": {
+        "text": "No tirar basura en la calle",
+        "pesosMes": 0,
+        "kgMes": 0.5
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Ríos y mares",
+          "text": "Lo que tiramos a la calle o por el fregadero puede llegar a ríos y mares, donde viven peces y tortugas.",
+          "icon": "fish"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "La basura de la calle puede llegar hasta los ríos y el mar.",
+          "answer": true,
+          "explain": "Por eso siempre va en el bote."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué ayuda a los peces?",
+          "options": [
+            {
+              "text": "No tirar basura",
+              "icon": "fish"
+            },
+            {
+              "text": "Tirar bolsas al río",
+              "icon": "bag"
+            },
+            {
+              "text": "Echar aceite al lavabo",
+              "icon": "drop"
+            }
+          ],
+          "answer": 0,
+          "explain": "¡Los peces te mandan un abrazo de burbujas!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Tirar aceite de cocina por el fregadero",
+            "icon": "drop"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "right",
+          "explain": "El aceite se guarda en una botella y se lleva a reciclar."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Recoger basura en la playa o el parque",
+            "icon": "trash"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "left",
+          "explain": "¡Eres un héroe del agua!"
+        }
+      ]
+    },
+    {
+      "id": "agua-k6",
+      "topic": "agua",
+      "audience": "kid",
+      "title": "Agua para las plantas",
+      "icon": "plant",
+      "habit": {
+        "text": "Regar con agua que juntaste",
+        "pesosMes": 5,
+        "kgMes": 0.5
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Plantas felices",
+          "text": "Las plantas necesitan agua, pero no tanta. Lo mejor es regarlas temprano o en la tarde, y podemos usar agua que ya juntamos, como la que sale fría antes de bañarnos.",
+          "icon": "plant"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Cuándo regamos las plantas?",
+          "options": [
+            {
+              "text": "Temprano o en la tarde",
+              "icon": "clock"
+            },
+            {
+              "text": "Al mediodía con mucho sol",
+              "icon": "sun"
+            },
+            {
+              "text": "Nunca",
+              "icon": "trash"
+            }
+          ],
+          "answer": 0,
+          "explain": "Así el sol no se lleva el agua."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o desperdicia?",
+          "card": {
+            "text": "Regar con el agua que juntaste en una cubeta",
+            "icon": "bucket"
+          },
+          "left": "Ayuda",
+          "right": "Desperdicia",
+          "answer": "left",
+          "explain": "¡Agua reusada, planta feliz!"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Las plantas necesitan agua y sol para crecer.",
+          "answer": true,
+          "explain": "¡Igual que tú necesitas comer y jugar!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o desperdicia?",
+          "card": {
+            "text": "Regar el piso en vez de las plantas",
+            "icon": "faucet"
+          },
+          "left": "Ayuda",
+          "right": "Desperdicia",
+          "answer": "right",
+          "explain": "El agua va a la raíz de la planta."
+        }
+      ]
+    },
+    {
+      "id": "agua-k7",
+      "topic": "agua",
+      "audience": "kid",
+      "title": "Reto: guardián del agua",
+      "icon": "star",
+      "habit": {
+        "text": "Baño de una canción toda la semana",
+        "pesosMes": 15,
+        "kgMes": 1
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "¡Reto final!",
+          "text": "Demuestra que eres un guardián del agua.",
+          "icon": "star"
+        },
+        {
+          "type": "choice",
+          "prompt": "Te estás cepillando los dientes. ¿Qué haces con la llave?",
+          "options": [
+            {
+              "text": "La cierro",
+              "icon": "faucet"
+            },
+            {
+              "text": "La dejo abierta",
+              "icon": "drop"
+            },
+            {
+              "text": "La abro más",
+              "icon": "drop"
+            }
+          ],
+          "answer": 0,
+          "explain": "¡Gotitas salvadas!"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Bañarse rápido ayuda a cuidar el agua.",
+          "answer": true,
+          "explain": "¡Baño de campeón!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o desperdicia?",
+          "card": {
+            "text": "Jugar con la manguera abierta todo el día",
+            "icon": "faucet"
+          },
+          "left": "Ayuda",
+          "right": "Desperdicia",
+          "answer": "right",
+          "explain": "Mejor una cubeta: ¡igual de divertido!"
+        },
+        {
+          "type": "choice",
+          "prompt": "El escusado no deja de sonar. ¿Qué haces?",
+          "options": [
+            {
+              "text": "Aviso a un adulto",
+              "icon": "phone"
+            },
+            {
+              "text": "Nada",
+              "icon": "clock"
+            },
+            {
+              "text": "Le subo a la música",
+              "icon": "tv"
+            }
+          ],
+          "answer": 0,
+          "explain": "¡Así se arregla rápido!"
+        }
+      ],
+      "checkpoint": true
+    },
+    {
+      "id": "aire-a0",
+      "topic": "aire",
+      "audience": "adult",
+      "title": "Clima y CO₂: lo básico",
+      "icon": "earth",
+      "habit": {
+        "text": "Explícale a alguien qué es el CO₂",
+        "pesosMes": 0,
+        "kgMes": 1
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "El efecto invernadero",
+          "text": "El CO₂ y otros gases forman una capa que atrapa el calor del sol. Un poco es necesario para la vida, pero al quemar combustibles añadimos demasiado y el planeta se calienta: más olas de calor, sequías y lluvias extremas.",
+          "icon": "earth"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué hace el CO₂ en la atmósfera?",
+          "options": [
+            {
+              "text": "Atrapa calor",
+              "icon": "sun"
+            },
+            {
+              "text": "Enfría el planeta",
+              "icon": "ice"
+            },
+            {
+              "text": "Produce oxígeno",
+              "icon": "wind"
+            }
+          ],
+          "answer": 0,
+          "explain": "Funciona como una cobija alrededor de la Tierra."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "El CO₂ es invisible y no huele.",
+          "answer": true,
+          "explain": "Por eso medimos la huella en kilos: no se ve, pero se acumula."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué actividad diaria genera CO₂?",
+          "options": [
+            {
+              "text": "Manejar un auto de gasolina",
+              "icon": "car"
+            },
+            {
+              "text": "Caminar",
+              "icon": "walk"
+            },
+            {
+              "text": "Leer un libro",
+              "icon": "paper"
+            }
+          ],
+          "answer": 0,
+          "explain": "Quemar un litro de gasolina libera unos 2.3 kg de CO₂."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "El humo negro de un camión y el CO₂ son lo mismo.",
+          "answer": false,
+          "explain": "El humo son partículas que dañan los pulmones; el CO₂ es un gas invisible que calienta el planeta. Ambos salen de quemar combustible."
+        }
+      ]
+    },
+    {
+      "id": "aire-a1",
+      "topic": "aire",
+      "audience": "adult",
+      "title": "Cómo te mueves",
+      "icon": "car",
+      "habit": {
+        "text": "Comparte auto o usa transporte 2 días por semana",
+        "pesosMes": 300,
+        "kgMes": 25
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Tu transporte",
+          "text": "El auto suele ser lo que más CO₂ genera en una familia: cada litro de gasolina produce unos 2.3 kg. Compartir, usar transporte público o bici en trayectos cortos reduce mucho tu huella.",
+          "icon": "car"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué contamina menos por persona?",
+          "options": [
+            {
+              "text": "Bici",
+              "icon": "bike"
+            },
+            {
+              "text": "Auto solo",
+              "icon": "car"
+            },
+            {
+              "text": "Moto",
+              "icon": "car"
+            }
+          ],
+          "answer": 0,
+          "explain": "La bici no quema combustible y además es ejercicio."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Llevar las llantas con la presión correcta ahorra gasolina.",
+          "answer": true,
+          "explain": "Llantas bajas pueden subir tu gasto de gasolina hasta 3%."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ahorra o gasta?",
+          "card": {
+            "text": "Dejar el auto encendido mientras esperas",
+            "icon": "car"
+          },
+          "left": "Ahorra",
+          "right": "Gasta",
+          "answer": "right",
+          "explain": "Si vas a esperar más de un minuto, conviene apagarlo."
+        },
+        {
+          "type": "choice",
+          "prompt": "Ir en camión en vez de auto solo, ¿cuánto reduce tu CO₂?",
+          "options": [
+            {
+              "text": "A la mitad o menos",
+              "icon": "bus"
+            },
+            {
+              "text": "Nada",
+              "icon": "car"
+            },
+            {
+              "text": "Lo duplica",
+              "icon": "smoke"
+            }
+          ],
+          "answer": 0,
+          "explain": "Un camión lleno reparte su combustible entre muchas personas."
+        }
+      ]
+    },
+    {
+      "id": "aire-a2",
+      "topic": "aire",
+      "audience": "adult",
+      "title": "Aire en casa",
+      "icon": "home",
+      "habit": {
+        "text": "Ventilador en vez de aire acondicionado",
+        "pesosMes": 120,
+        "kgMes": 12
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Aire en casa",
+          "text": "El aire de dentro de casa también importa: ventilar, no quemar basura y preferir ventiladores mejora tu salud y baja el consumo.",
+          "icon": "home"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Quemar basura u hojas daña los pulmones y está prohibido en muchas ciudades.",
+          "answer": true,
+          "explain": "Mejor compostar las hojas: se vuelven abono."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué ventila mejor tu casa?",
+          "options": [
+            {
+              "text": "Abrir ventanas en lados opuestos",
+              "icon": "wind"
+            },
+            {
+              "text": "Aromatizantes",
+              "icon": "cloud"
+            },
+            {
+              "text": "Cerrar todo",
+              "icon": "home"
+            }
+          ],
+          "answer": 0,
+          "explain": "La corriente cruzada renueva el aire sin gastar luz."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ahorra o gasta?",
+          "card": {
+            "text": "Usar ventilador en vez de aire acondicionado",
+            "icon": "fan"
+          },
+          "left": "Ahorra",
+          "right": "Gasta",
+          "answer": "left",
+          "explain": "Un ventilador gasta hasta 10 veces menos."
+        },
+        {
+          "type": "choice",
+          "prompt": "En contingencia ambiental conviene…",
+          "options": [
+            {
+              "text": "Evitar usar el auto",
+              "icon": "car"
+            },
+            {
+              "text": "Hacer ejercicio afuera",
+              "icon": "walk"
+            },
+            {
+              "text": "Quemar basura",
+              "icon": "fire"
+            }
+          ],
+          "answer": 0,
+          "explain": "Menos autos = menos ozono en el aire."
+        }
+      ]
+    },
+    {
+      "id": "aire-a4",
+      "topic": "aire",
+      "audience": "adult",
+      "title": "Maneja mejor",
+      "icon": "car",
+      "habit": {
+        "text": "Maneja sin arrancones y revisa tus llantas",
+        "pesosMes": 200,
+        "kgMes": 15
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Manejo eficiente",
+          "text": "Acelerar y frenar de golpe aumenta mucho el consumo de gasolina. Manejar suave, a velocidad constante y sin peso extra ahorra combustible, dinero y CO₂.",
+          "icon": "car"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ahorra o gasta?",
+          "card": {
+            "text": "Acelerar fuerte en cada semáforo",
+            "icon": "car"
+          },
+          "left": "Ahorra",
+          "right": "Gasta",
+          "answer": "right",
+          "explain": "Los arrancones gastan mucha gasolina."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué ahorra gasolina en carretera?",
+          "options": [
+            {
+              "text": "Velocidad constante y moderada",
+              "icon": "car"
+            },
+            {
+              "text": "Ir lo más rápido posible",
+              "icon": "bolt"
+            },
+            {
+              "text": "Ventanas abiertas a 120 km/h",
+              "icon": "wind"
+            }
+          ],
+          "answer": 0,
+          "explain": "A altas velocidades el aire frena al auto y gasta más."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Cargar cosas pesadas que no usas en la cajuela aumenta el consumo.",
+          "answer": true,
+          "explain": "Más peso, más gasolina."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Para qué sirve la verificación vehicular?",
+          "options": [
+            {
+              "text": "Revisar que tu auto no contamine de más",
+              "icon": "smoke"
+            },
+            {
+              "text": "Cambiar el color de las placas",
+              "icon": "car"
+            },
+            {
+              "text": "Medir la velocidad máxima",
+              "icon": "clock"
+            }
+          ],
+          "answer": 0,
+          "explain": "Un motor afinado contamina menos y rinde más."
+        }
+      ]
+    },
+    {
+      "id": "aire-a3",
+      "topic": "aire",
+      "audience": "adult",
+      "title": "Gases que calientan",
+      "icon": "earth",
+      "habit": {
+        "text": "Un día a la semana sin carne roja",
+        "pesosMes": 60,
+        "kgMes": 8
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Comida y clima",
+          "text": "Lo que comemos también genera gases: la carne de res produce mucho más que frijoles, verduras o pollo. Comer de temporada y local también ayuda.",
+          "icon": "apple"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué gas calienta más el planeta por nuestras actividades?",
+          "options": [
+            {
+              "text": "Dióxido de carbono (CO₂)",
+              "icon": "cloud"
+            },
+            {
+              "text": "Oxígeno",
+              "icon": "wind"
+            },
+            {
+              "text": "Helio",
+              "icon": "cloud"
+            }
+          ],
+          "answer": 0,
+          "explain": "El CO₂ sale al quemar gasolina, gas y carbón."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Producir carne de res genera más gases que producir frijoles.",
+          "answer": true,
+          "explain": "Hasta 20 veces más por cada gramo de proteína."
+        },
+        {
+          "type": "choice",
+          "prompt": "Un árbol adulto absorbe al año aproximadamente…",
+          "options": [
+            {
+              "text": "20 kg de CO₂",
+              "icon": "tree"
+            },
+            {
+              "text": "1 tonelada",
+              "icon": "tree"
+            },
+            {
+              "text": "Nada",
+              "icon": "leaf"
+            }
+          ],
+          "answer": 0,
+          "explain": "Por eso en PlanetGo comparamos tu ahorro con árboles."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Comprar fruta de temporada y local",
+            "icon": "apple"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "left",
+          "explain": "Viaja menos y suele ser más barata."
+        }
+      ]
+    },
+    {
+      "id": "aire-a6",
+      "topic": "aire",
+      "audience": "adult",
+      "title": "Calidad del aire",
+      "icon": "cloud",
+      "habit": {
+        "text": "Consulta la calidad del aire antes de hacer ejercicio afuera",
+        "pesosMes": 0,
+        "kgMes": 1
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Lo que respiramos",
+          "text": "Además del CO₂, autos e industrias liberan ozono y partículas finas que afectan la salud, sobre todo de niños y adultos mayores. En días de mala calidad del aire conviene evitar el ejercicio intenso al aire libre.",
+          "icon": "cloud"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Quiénes son más sensibles a la contaminación del aire?",
+          "options": [
+            {
+              "text": "Niños y adultos mayores",
+              "icon": "heart"
+            },
+            {
+              "text": "Solo los deportistas",
+              "icon": "walk"
+            },
+            {
+              "text": "Nadie",
+              "icon": "check"
+            }
+          ],
+          "answer": 0,
+          "explain": "Sus pulmones son más vulnerables."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "En contingencia ambiental conviene compartir auto o usar transporte público.",
+          "answer": true,
+          "explain": "Menos autos ayudan a bajar el ozono."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Revisar el índice de calidad del aire antes de salir a correr",
+            "icon": "phone"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "left",
+          "explain": "Así eliges el mejor momento para hacer ejercicio."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué ayuda más a limpiar el aire de la ciudad?",
+          "options": [
+            {
+              "text": "Árboles en calles y parques",
+              "icon": "tree"
+            },
+            {
+              "text": "Pasto de plástico",
+              "icon": "sprout"
+            },
+            {
+              "text": "Flores de papel",
+              "icon": "paper"
+            }
+          ],
+          "answer": 0,
+          "explain": "Los árboles dan sombra, refrescan y atrapan partículas."
+        }
+      ]
+    },
+    {
+      "id": "aire-a7",
+      "topic": "aire",
+      "audience": "adult",
+      "title": "Reto: semana de aire limpio",
+      "icon": "star",
+      "habit": {
+        "text": "Deja el auto en casa un día por semana",
+        "pesosMes": 150,
+        "kgMes": 15
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "¡Reto final de aire!",
+          "text": "Planea una semana más limpia para tu familia.",
+          "icon": "star"
+        },
+        {
+          "type": "choice",
+          "prompt": "Tu trayecto diario es de 3 km. ¿Cuál es la mejor opción?",
+          "options": [
+            {
+              "text": "Bici o caminar",
+              "icon": "bike"
+            },
+            {
+              "text": "Auto solo",
+              "icon": "car"
+            },
+            {
+              "text": "Taxi ida y vuelta",
+              "icon": "car"
+            }
+          ],
+          "answer": 0,
+          "explain": "En distancias cortas, moverte con tu energía es lo más limpio y sano."
+        },
+        {
+          "type": "choice",
+          "prompt": "Si dejas el auto un día a la semana (20 km), ¿cuánto CO₂ evitas al mes?",
+          "options": [
+            {
+              "text": "Unos 15 kg",
+              "icon": "cloud"
+            },
+            {
+              "text": "Unos 150 kg",
+              "icon": "cloud"
+            },
+            {
+              "text": "Nada",
+              "icon": "cloud"
+            }
+          ],
+          "answer": 0,
+          "explain": "20 km × 4 semanas × 0.19 kg por km ≈ 15 kg."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Comer más verduras y menos carne roja también reduce gases de efecto invernadero.",
+          "answer": true,
+          "explain": "La ganadería genera metano y requiere mucha tierra."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Organizar una ronda de autos con otras familias para ir a la escuela",
+            "icon": "car"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "left",
+          "explain": "Un auto lleno en vez de cuatro casi vacíos."
+        }
+      ],
+      "checkpoint": true
+    },
+    {
+      "id": "aire-k0",
+      "topic": "aire",
+      "audience": "kid",
+      "title": "El aire que respiramos",
+      "icon": "wind",
+      "habit": {
+        "text": "Caminar en vez de ir en coche",
+        "pesosMes": 0,
+        "kgMes": 1
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "El aire nos rodea",
+          "text": "No lo vemos, pero el aire está en todas partes y lo necesitamos para vivir. El humo de coches y fábricas lo ensucia; los árboles y las bicis lo cuidan.",
+          "icon": "wind"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Para qué necesitamos el aire?",
+          "options": [
+            {
+              "text": "Para respirar",
+              "icon": "heart"
+            },
+            {
+              "text": "Para ver la tele",
+              "icon": "tv"
+            },
+            {
+              "text": "Para comer",
+              "icon": "apple"
+            }
+          ],
+          "answer": 0,
+          "explain": "¡Respira hondo!"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "El aire se puede ensuciar con humo.",
+          "answer": true,
+          "explain": "Por eso cuidamos que haya menos humo."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Caminar al parque con tu familia",
+            "icon": "walk"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "left",
+          "explain": "¡Sin humo y con mucha diversión!"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Quién ayuda a limpiar el aire?",
+          "options": [
+            {
+              "text": "Los árboles",
+              "icon": "tree"
+            },
+            {
+              "text": "Los coches",
+              "icon": "car"
+            },
+            {
+              "text": "Las fábricas",
+              "icon": "factory"
+            }
+          ],
+          "answer": 0,
+          "explain": "¡Como Brote!"
+        }
+      ]
+    },
+    {
+      "id": "aire-k1",
+      "topic": "aire",
+      "audience": "kid",
+      "title": "Aire limpio",
+      "icon": "wind",
+      "habit": {
+        "text": "Caminar a la escuela",
+        "pesosMes": 0,
+        "kgMes": 2
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Aire limpio",
+          "text": "Los árboles limpian el aire y el humo lo ensucia. ¡Caminar y andar en bici nos ayuda a respirar mejor!",
+          "icon": "wind"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Los árboles nos ayudan a tener aire limpio.",
+          "answer": true,
+          "explain": "¡Como Brote! Respiramos gracias a ellos."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué ensucia el aire?",
+          "options": [
+            {
+              "text": "El humo de los coches",
+              "icon": "smoke"
+            },
+            {
+              "text": "Las flores",
+              "icon": "plant"
+            },
+            {
+              "text": "La lluvia",
+              "icon": "drop"
+            }
+          ],
+          "answer": 0,
+          "explain": "Por eso caminar o ir en bici es genial."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Ir caminando a la escuela",
+            "icon": "walk"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "left",
+          "explain": "¡Tus piernas no echan humo!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Quemar basura",
+            "icon": "fire"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "right",
+          "explain": "El humo hace toser al planeta y a nosotros."
+        }
+      ]
+    },
+    {
+      "id": "aire-k2",
+      "topic": "aire",
+      "audience": "kid",
+      "title": "El planeta tiene calor",
+      "icon": "earth",
+      "habit": {
+        "text": "Plantar algo verde",
+        "pesosMes": 0,
+        "kgMes": 1
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "La calentura del planeta",
+          "text": "Cuando hay mucho CO₂, el planeta se calienta poquito a poco, como si tuviera calentura. ¡Juntos podemos ayudarle!",
+          "icon": "earth"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Cuando hay mucho humo, el planeta se calienta como si tuviera calentura.",
+          "answer": true,
+          "explain": "Y entre todos podemos ayudarle a sentirse mejor."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué podemos hacer para ayudarle?",
+          "options": [
+            {
+              "text": "Plantar árboles",
+              "icon": "tree"
+            },
+            {
+              "text": "Tirar basura",
+              "icon": "trash"
+            },
+            {
+              "text": "Dejar luces prendidas",
+              "icon": "bulb"
+            }
+          ],
+          "answer": 0,
+          "explain": "¡Cada árbol es un amigo de Brote!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Pasear en bici",
+            "icon": "bike"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "left",
+          "explain": "¡Pedalear es superpoder!"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Los osos polares necesitan hielo para vivir.",
+          "answer": true,
+          "explain": "Cuidar el clima también cuida su casa."
+        }
+      ]
+    },
+    {
+      "id": "aire-k4",
+      "topic": "aire",
+      "audience": "kid",
+      "title": "Viajes que cuidan",
+      "icon": "bus",
+      "habit": {
+        "text": "Ir caminando a lugares cercanos",
+        "pesosMes": 0,
+        "kgMes": 1
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "¡Vámonos!",
+          "text": "Para ir a la escuela o al parque podemos caminar, ir en bici o en camión. Si vamos varios en el mismo coche, también ayudamos.",
+          "icon": "bus"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué viaje cuida más el aire?",
+          "options": [
+            {
+              "text": "En bici",
+              "icon": "bike"
+            },
+            {
+              "text": "En coche, solo",
+              "icon": "car"
+            },
+            {
+              "text": "En avión",
+              "icon": "cloud"
+            }
+          ],
+          "answer": 0,
+          "explain": "¡Pedalear no echa humo!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Ir caminando a la tienda de la esquina",
+            "icon": "walk"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "left",
+          "explain": "¡Cerquita y sin humo!"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "En un camión caben muchas personas y se usa menos combustible por persona.",
+          "answer": true,
+          "explain": "¡Viajar juntos ayuda!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Ir en coche a la casa de al lado",
+            "icon": "car"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "right",
+          "explain": "Si está cerca, ¡mejor caminamos!"
+        }
+      ]
+    },
+    {
+      "id": "aire-k3",
+      "topic": "aire",
+      "audience": "kid",
+      "title": "Superhéroes del aire",
+      "icon": "bike",
+      "habit": {
+        "text": "Compartir el coche",
+        "pesosMes": 0,
+        "kgMes": 2
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Superpoderes",
+          "text": "Tú tienes superpoderes para cuidar el aire: caminar, pedalear y plantar árboles.",
+          "icon": "bike"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué transporte es un superhéroe del aire?",
+          "options": [
+            {
+              "text": "La bici",
+              "icon": "bike"
+            },
+            {
+              "text": "Un coche con mucho humo",
+              "icon": "smoke"
+            },
+            {
+              "text": "Un avión",
+              "icon": "cloud"
+            }
+          ],
+          "answer": 0,
+          "explain": "¡Cero humo y mucha diversión!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Ir con amigos en el mismo coche",
+            "icon": "car"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "left",
+          "explain": "Un coche lleno echa menos humo por persona."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Las plantas en casa son bonitas y también ayudan.",
+          "answer": true,
+          "explain": "¿Ya le pusiste nombre a la tuya?"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Dejar el coche prendido mucho rato",
+            "icon": "car"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "right",
+          "explain": "Si esperamos, ¡a apagar el motor!"
+        }
+      ]
+    },
+    {
+      "id": "aire-k6",
+      "topic": "aire",
+      "audience": "kid",
+      "title": "Árboles amigos",
+      "icon": "tree",
+      "habit": {
+        "text": "Cuidar un árbol o una planta",
+        "pesosMes": 0,
+        "kgMes": 1
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Los árboles son superhéroes",
+          "text": "Los árboles respiran el CO₂, nos dan sombra, refrescan la ciudad y son casa de muchos animales. ¡Como Brote!",
+          "icon": "tree"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué nos dan los árboles?",
+          "options": [
+            {
+              "text": "Sombra y aire limpio",
+              "icon": "tree"
+            },
+            {
+              "text": "Humo",
+              "icon": "smoke"
+            },
+            {
+              "text": "Basura",
+              "icon": "trash"
+            }
+          ],
+          "answer": 0,
+          "explain": "¡Gracias, árboles!"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Un árbol puede ser casa de pájaros e insectos.",
+          "answer": true,
+          "explain": "¡Es como un edificio para animales!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Plantar un árbol con tu familia",
+            "icon": "seed"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "left",
+          "explain": "¡Un nuevo amigo de Brote!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Romper las ramas de un árbol",
+            "icon": "tree"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "right",
+          "explain": "Los árboles se cuidan, ¡les duele!"
+        }
+      ]
+    },
+    {
+      "id": "aire-k7",
+      "topic": "aire",
+      "audience": "kid",
+      "title": "Reto: guardián del aire",
+      "icon": "star",
+      "habit": {
+        "text": "Un día de ir caminando o en bici",
+        "pesosMes": 0,
+        "kgMes": 2
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "¡Reto final!",
+          "text": "Demuestra que eres un guardián del aire.",
+          "icon": "star"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Cómo vas a casa de tu amigo que vive cerca?",
+          "options": [
+            {
+              "text": "Caminando",
+              "icon": "walk"
+            },
+            {
+              "text": "En coche, solo",
+              "icon": "car"
+            },
+            {
+              "text": "En avión",
+              "icon": "cloud"
+            }
+          ],
+          "answer": 0,
+          "explain": "¡Cerca se va a pie!"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Los árboles ayudan a limpiar el aire.",
+          "answer": true,
+          "explain": "¡Por eso los cuidamos!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Quemar hojas secas",
+            "icon": "fire"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "right",
+          "explain": "Mejor van a la composta."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué le pasa al planeta con mucho CO₂?",
+          "options": [
+            {
+              "text": "Se calienta",
+              "icon": "sun"
+            },
+            {
+              "text": "Se congela",
+              "icon": "ice"
+            },
+            {
+              "text": "Nada",
+              "icon": "check"
+            }
+          ],
+          "answer": 0,
+          "explain": "Por eso cuidamos el aire."
+        }
+      ],
+      "checkpoint": true
+    },
+    {
+      "id": "suelo-a0",
+      "topic": "suelo",
+      "audience": "adult",
+      "title": "¿A dónde va tu basura?",
+      "icon": "trash",
+      "habit": {
+        "text": "Pesa tu basura de un día para conocer tu punto de partida",
+        "pesosMes": 0,
+        "kgMes": 2
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "El viaje de la basura",
+          "text": "Lo que no se separa termina en rellenos sanitarios o tiraderos. Ahí los restos de comida se pudren sin aire y producen metano, un gas que calienta el planeta mucho más que el CO₂.",
+          "icon": "trash"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué gas producen los restos de comida en un relleno sanitario?",
+          "options": [
+            {
+              "text": "Metano",
+              "icon": "cloud"
+            },
+            {
+              "text": "Oxígeno",
+              "icon": "wind"
+            },
+            {
+              "text": "Helio",
+              "icon": "cloud"
+            }
+          ],
+          "answer": 0,
+          "explain": "Por eso compostar los orgánicos reduce tu huella."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Separar la basura ayuda a que más materiales se reciclen.",
+          "answer": true,
+          "explain": "Los reciclables sucios o mezclados muchas veces ya no se aprovechan."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué parte de tu basura puede convertirse en abono?",
+          "options": [
+            {
+              "text": "Restos de comida y jardín",
+              "icon": "apple"
+            },
+            {
+              "text": "El unicel",
+              "icon": "box"
+            },
+            {
+              "text": "Las pilas",
+              "icon": "battery"
+            }
+          ],
+          "answer": 0,
+          "explain": "Los orgánicos son cerca de la mitad de la basura de una casa."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Tirar basura en un lote baldío",
+            "icon": "trash"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "right",
+          "explain": "Contamina el suelo y el agua, y atrae plagas."
+        }
+      ]
+    },
+    {
+      "id": "suelo-a1",
+      "topic": "suelo",
+      "audience": "adult",
+      "title": "Separa bien",
+      "icon": "recycle",
+      "habit": {
+        "text": "Separa orgánicos, reciclables y especiales",
+        "pesosMes": 0,
+        "kgMes": 6
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Cuatro botes",
+          "text": "Separar en orgánicos, reciclables, no reciclables y manejo especial permite que cada residuo llegue a donde puede aprovecharse.",
+          "icon": "recycle"
+        },
+        {
+          "type": "sort",
+          "prompt": "Arrastra cada residuo a su bote",
+          "bins": [
+            "organico",
+            "reciclable",
+            "especial"
+          ],
+          "items": [
+            {
+              "text": "Cáscaras",
+              "icon": "apple",
+              "bin": "organico"
+            },
+            {
+              "text": "Botella PET",
+              "icon": "bottle",
+              "bin": "reciclable"
+            },
+            {
+              "text": "Pila",
+              "icon": "battery",
+              "bin": "especial"
+            }
+          ],
+          "explain": "Separar bien permite que más cosas se reciclen."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Dónde van las pilas usadas?",
+          "options": [
+            {
+              "text": "A un punto de acopio",
+              "icon": "battery"
+            },
+            {
+              "text": "A la basura normal",
+              "icon": "trash"
+            },
+            {
+              "text": "Al drenaje",
+              "icon": "drop"
+            }
+          ],
+          "answer": 0,
+          "explain": "Una pila puede contaminar miles de litros de agua."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "El cartón con grasa de pizza ya no se recicla bien.",
+          "answer": true,
+          "explain": "La parte limpia sí va a reciclables; la grasosa a la composta o basura."
+        },
+        {
+          "type": "choice",
+          "prompt": "En muchas ciudades, ¿de qué color es el bote de orgánicos?",
+          "options": [
+            {
+              "text": "Verde",
+              "icon": "leaf"
+            },
+            {
+              "text": "Gris",
+              "icon": "trash"
+            },
+            {
+              "text": "Naranja",
+              "icon": "battery"
+            }
+          ],
+          "answer": 0,
+          "explain": "Verde orgánicos, azul reciclables, gris no reciclables y naranja manejo especial."
+        }
+      ]
+    },
+    {
+      "id": "suelo-a2",
+      "topic": "suelo",
+      "audience": "adult",
+      "title": "Composta en casa",
+      "icon": "worm",
+      "habit": {
+        "text": "Composta tus orgánicos",
+        "pesosMes": 0,
+        "kgMes": 15
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Composta",
+          "text": "La composta convierte cáscaras, café y hojas secas en abono. Con un bote con tapa, capas de hojas secas y algo de paciencia, tu basura se reduce a la mitad.",
+          "icon": "worm"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Cerca de la mitad de la basura de una casa puede ser orgánica.",
+          "answer": true,
+          "explain": "Si la compostas, tu bote de basura se reduce muchísimo."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué NO conviene poner en la composta casera?",
+          "options": [
+            {
+              "text": "Carne y lácteos",
+              "icon": "meat"
+            },
+            {
+              "text": "Cáscaras",
+              "icon": "apple"
+            },
+            {
+              "text": "Hojas secas",
+              "icon": "leaf"
+            }
+          ],
+          "answer": 0,
+          "explain": "Atraen plagas y huelen mal. Mejor solo vegetales."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Poner cáscaras de fruta en la composta",
+            "icon": "apple"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "left",
+          "explain": "En unas semanas serán abono para tus plantas."
+        },
+        {
+          "type": "sort",
+          "prompt": "Arrastra cada residuo a su bote",
+          "bins": [
+            "organico",
+            "reciclable",
+            "noreciclable"
+          ],
+          "items": [
+            {
+              "text": "Café molido",
+              "icon": "cup",
+              "bin": "organico"
+            },
+            {
+              "text": "Lata",
+              "icon": "can",
+              "bin": "reciclable"
+            },
+            {
+              "text": "Servilleta usada",
+              "icon": "paper",
+              "bin": "noreciclable"
+            }
+          ],
+          "explain": "¡Muy bien! Cada cosa en su lugar."
+        }
+      ]
+    },
+    {
+      "id": "suelo-a4",
+      "topic": "suelo",
+      "audience": "adult",
+      "title": "Residuos especiales",
+      "icon": "battery",
+      "habit": {
+        "text": "Junta pilas y electrónicos para llevarlos a acopio",
+        "pesosMes": 0,
+        "kgMes": 2
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Lo que nunca va a la basura",
+          "text": "Pilas, celulares, focos ahorradores, medicamentos y aceite tienen sustancias que contaminan suelo y agua. Se guardan aparte y se llevan a puntos de acopio o campañas como las de la pestaña Eventos.",
+          "icon": "battery"
+        },
+        {
+          "type": "sort",
+          "prompt": "Arrastra cada residuo a su bote",
+          "bins": [
+            "especial",
+            "reciclable",
+            "organico"
+          ],
+          "items": [
+            {
+              "text": "Celular viejo",
+              "icon": "phone",
+              "bin": "especial"
+            },
+            {
+              "text": "Lata",
+              "icon": "can",
+              "bin": "reciclable"
+            },
+            {
+              "text": "Cáscara",
+              "icon": "apple",
+              "bin": "organico"
+            }
+          ],
+          "explain": "Los electrónicos van a acopio de manejo especial."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué haces con medicamentos caducados?",
+          "options": [
+            {
+              "text": "Llevarlos al contenedor de una farmacia",
+              "icon": "heart"
+            },
+            {
+              "text": "Tirarlos al escusado",
+              "icon": "toilet"
+            },
+            {
+              "text": "Echarlos a la basura sin más",
+              "icon": "trash"
+            }
+          ],
+          "answer": 0,
+          "explain": "Muchas farmacias tienen contenedores especiales."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Un foco ahorrador roto puede ir a la basura normal sin problema.",
+          "answer": false,
+          "explain": "Contiene un poco de mercurio: va a manejo especial."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Guardar las pilas usadas en un frasco cerrado",
+            "icon": "battery"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "left",
+          "explain": "Así no se mezclan y las llevas juntas a acopio."
+        }
+      ]
+    },
+    {
+      "id": "suelo-a3",
+      "topic": "suelo",
+      "audience": "adult",
+      "title": "Compra inteligente",
+      "icon": "bag",
+      "habit": {
+        "text": "Usa termo y bolsas reutilizables",
+        "pesosMes": 120,
+        "kgMes": 4
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Compra con intención",
+          "text": "La mejor basura es la que no existe: elegir productos sin empaque, a granel o reutilizables reduce desechos y muchas veces dinero.",
+          "icon": "bag"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué genera menos basura?",
+          "options": [
+            {
+              "text": "Comprar a granel con tus bolsas",
+              "icon": "bag"
+            },
+            {
+              "text": "Productos individuales",
+              "icon": "box"
+            },
+            {
+              "text": "Bolsa nueva cada vez",
+              "icon": "trash"
+            }
+          ],
+          "answer": 0,
+          "explain": "Y muchas veces sale más barato."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Llevar tu termo puede ahorrarte más de $300 al mes en bebidas.",
+          "answer": true,
+          "explain": "Además evitas decenas de vasos desechables."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Reparar algo en vez de tirarlo",
+            "icon": "tools"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "left",
+          "explain": "Alargar la vida de las cosas es lo que más reduce basura."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué hacer con ropa que ya no usas?",
+          "options": [
+            {
+              "text": "Donarla o intercambiarla",
+              "icon": "shirt"
+            },
+            {
+              "text": "Tirarla",
+              "icon": "trash"
+            },
+            {
+              "text": "Quemarla",
+              "icon": "fire"
+            }
+          ],
+          "answer": 0,
+          "explain": "Hacer ropa nueva gasta muchísima agua y energía."
+        }
+      ]
+    },
+    {
+      "id": "suelo-a6",
+      "topic": "suelo",
+      "audience": "adult",
+      "title": "Reparar y reusar",
+      "icon": "tools",
+      "habit": {
+        "text": "Repara, presta o dona un objeto este mes",
+        "pesosMes": 150,
+        "kgMes": 5
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Economía circular",
+          "text": "Lo más ecológico es lo que no se compra: reparar, reusar, prestar e intercambiar alarga la vida de las cosas y evita fabricar nuevas.",
+          "icon": "tools"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué opción genera menos basura?",
+          "options": [
+            {
+              "text": "Reparar la licuadora",
+              "icon": "tools"
+            },
+            {
+              "text": "Comprar una nueva",
+              "icon": "store"
+            },
+            {
+              "text": "Tirar la vieja y no usar licuadora",
+              "icon": "trash"
+            }
+          ],
+          "answer": 0,
+          "explain": "Muchas fallas son piezas pequeñas y baratas."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Prestar herramientas entre vecinos",
+            "icon": "tools"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "left",
+          "explain": "Un solo taladro puede servir a toda la cuadra."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Reciclar es mejor que reusar.",
+          "answer": false,
+          "explain": "Reusar va primero: reciclar también gasta energía."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Cuál es el orden correcto de las 3R?",
+          "options": [
+            {
+              "text": "Reducir, reusar, reciclar",
+              "icon": "recycle"
+            },
+            {
+              "text": "Reciclar, reducir, reusar",
+              "icon": "recycle"
+            },
+            {
+              "text": "Reusar, reciclar, reducir",
+              "icon": "recycle"
+            }
+          ],
+          "answer": 0,
+          "explain": "Primero evitar, luego reusar y al final reciclar."
+        }
+      ]
+    },
+    {
+      "id": "suelo-a7",
+      "topic": "suelo",
+      "audience": "adult",
+      "title": "Reto: basura cero en casa",
+      "icon": "star",
+      "habit": {
+        "text": "Lleva tus bolsas y termo toda la semana",
+        "pesosMes": 120,
+        "kgMes": 6
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "¡Reto final de suelo!",
+          "text": "Organiza tu casa para tirar menos.",
+          "icon": "star"
+        },
+        {
+          "type": "sort",
+          "prompt": "Arrastra cada residuo a su bote",
+          "bins": [
+            "organico",
+            "reciclable",
+            "noreciclable"
+          ],
+          "items": [
+            {
+              "text": "Restos de café",
+              "icon": "cup",
+              "bin": "organico"
+            },
+            {
+              "text": "Caja de cereal",
+              "icon": "box",
+              "bin": "reciclable"
+            },
+            {
+              "text": "Servilleta usada",
+              "icon": "paper",
+              "bin": "noreciclable"
+            }
+          ],
+          "explain": "¡Separación perfecta!"
+        },
+        {
+          "type": "choice",
+          "prompt": "Tu bote de basura se llena en dos días. ¿Qué haces primero?",
+          "options": [
+            {
+              "text": "Separar y compostar los orgánicos",
+              "icon": "worm"
+            },
+            {
+              "text": "Comprar un bote más grande",
+              "icon": "trash"
+            },
+            {
+              "text": "Sacar la basura diario",
+              "icon": "clock"
+            }
+          ],
+          "answer": 0,
+          "explain": "Separar los orgánicos reduce el volumen casi a la mitad."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Llevar tu propio recipiente para comprar a granel reduce empaques.",
+          "answer": true,
+          "explain": "Cada empaque evitado es basura que no existe."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Usar platos desechables en cada reunión",
+            "icon": "box"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "right",
+          "explain": "Mejor platos lavables o compostables."
+        }
+      ],
+      "checkpoint": true
+    },
+    {
+      "id": "suelo-k0",
+      "topic": "suelo",
+      "audience": "kid",
+      "title": "¿A dónde va la basura?",
+      "icon": "trash",
+      "habit": {
+        "text": "Tirar la basura en su bote",
+        "pesosMes": 0,
+        "kgMes": 0.5
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "El viaje de la basura",
+          "text": "Cuando tiramos algo no desaparece: va a lugares enormes llenos de basura. Si separamos, mucho se puede reciclar o volver tierra.",
+          "icon": "trash"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué pasa con la basura que tiramos?",
+          "options": [
+            {
+              "text": "Va a un lugar con mucha basura",
+              "icon": "trash"
+            },
+            {
+              "text": "Desaparece",
+              "icon": "star"
+            },
+            {
+              "text": "Se vuelve dulce",
+              "icon": "heart"
+            }
+          ],
+          "answer": 0,
+          "explain": "Por eso tiramos menos y separamos."
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Las cáscaras de fruta se pueden convertir en tierra.",
+          "answer": true,
+          "explain": "¡Magia de la naturaleza!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Tirar la envoltura en el bote",
+            "icon": "trash"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "left",
+          "explain": "¡Calle limpia!"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué se puede reciclar?",
+          "options": [
+            {
+              "text": "Una botella",
+              "icon": "bottle"
+            },
+            {
+              "text": "Una cáscara",
+              "icon": "apple"
+            },
+            {
+              "text": "Un chicle",
+              "icon": "trash"
+            }
+          ],
+          "answer": 0,
+          "explain": "¡Puede convertirse en algo nuevo!"
+        }
+      ]
+    },
+    {
+      "id": "suelo-k1",
+      "topic": "suelo",
+      "audience": "kid",
+      "title": "Cada cosa en su bote",
+      "icon": "recycle",
+      "habit": {
+        "text": "Separar la basura",
+        "pesosMes": 0,
+        "kgMes": 1
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Cada cosa en su lugar",
+          "text": "Hay botes para restos de comida, para cosas que se reciclan y para basura. ¡Separar es como un juego de clasificar!",
+          "icon": "recycle"
+        },
+        {
+          "type": "sort",
+          "prompt": "Arrastra cada cosa a su bote",
+          "bins": [
+            "organico",
+            "reciclable"
+          ],
+          "items": [
+            {
+              "text": "Cáscara de plátano",
+              "icon": "apple",
+              "bin": "organico"
+            },
+            {
+              "text": "Botella",
+              "icon": "bottle",
+              "bin": "reciclable"
+            },
+            {
+              "text": "Hoja seca",
+              "icon": "leaf",
+              "bin": "organico"
+            }
+          ],
+          "explain": "¡Eres todo un experto en botes!"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Las cáscaras de fruta pueden volverse tierra.",
+          "answer": true,
+          "explain": "¡Es como magia de la naturaleza!"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Dónde va la botella de agua vacía?",
+          "options": [
+            {
+              "text": "Al bote de reciclables",
+              "icon": "recycle"
+            },
+            {
+              "text": "Al suelo",
+              "icon": "sprout"
+            },
+            {
+              "text": "Al río",
+              "icon": "fish"
+            }
+          ],
+          "answer": 0,
+          "explain": "¡Así puede convertirse en algo nuevo!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Tirar el chicle al suelo",
+            "icon": "trash"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "right",
+          "explain": "Envuélvelo en un papelito y al bote."
+        }
+      ]
+    },
+    {
+      "id": "suelo-k2",
+      "topic": "suelo",
+      "audience": "kid",
+      "title": "Gusanitos amigos",
+      "icon": "worm",
+      "habit": {
+        "text": "Ayudar con la composta",
+        "pesosMes": 0,
+        "kgMes": 2
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Lombrices trabajadoras",
+          "text": "En la composta, las lombrices se comen los restos de fruta y verdura y los convierten en tierra para las plantas.",
+          "icon": "worm"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Las lombrices ayudan a convertir restos de comida en abono.",
+          "answer": true,
+          "explain": "¡Son pequeñas recicladoras!"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué le gusta a la composta?",
+          "options": [
+            {
+              "text": "Cáscaras",
+              "icon": "apple"
+            },
+            {
+              "text": "Pilas",
+              "icon": "battery"
+            },
+            {
+              "text": "Plástico",
+              "icon": "bottle"
+            }
+          ],
+          "answer": 0,
+          "explain": "Solo cosas que vienen de plantas."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Plantar una semilla",
+            "icon": "seed"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "left",
+          "explain": "¡Pronto tendrás una plantita!"
+        },
+        {
+          "type": "sort",
+          "prompt": "Arrastra cada cosa a su bote",
+          "bins": [
+            "organico",
+            "reciclable",
+            "especial"
+          ],
+          "items": [
+            {
+              "text": "Hoja seca",
+              "icon": "leaf",
+              "bin": "organico"
+            },
+            {
+              "text": "Lata",
+              "icon": "can",
+              "bin": "reciclable"
+            },
+            {
+              "text": "Pila",
+              "icon": "battery",
+              "bin": "especial"
+            }
+          ],
+          "explain": "¡Bien! Las pilas van a un lugar especial."
+        }
+      ]
+    },
+    {
+      "id": "suelo-k4",
+      "topic": "suelo",
+      "audience": "kid",
+      "title": "Un lugar especial",
+      "icon": "battery",
+      "habit": {
+        "text": "Guardar las pilas en un frasco",
+        "pesosMes": 0,
+        "kgMes": 0.5
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Basura especial",
+          "text": "Las pilas, celulares viejos y focos tienen cosas que dañan la tierra. Nunca van al bote normal: los guardamos y un adulto los lleva a un lugar especial.",
+          "icon": "battery"
+        },
+        {
+          "type": "sort",
+          "prompt": "Arrastra cada cosa a su bote",
+          "bins": [
+            "especial",
+            "reciclable"
+          ],
+          "items": [
+            {
+              "text": "Pila",
+              "icon": "battery",
+              "bin": "especial"
+            },
+            {
+              "text": "Botella",
+              "icon": "bottle",
+              "bin": "reciclable"
+            },
+            {
+              "text": "Celular viejo",
+              "icon": "phone",
+              "bin": "especial"
+            }
+          ],
+          "explain": "¡Así la tierra queda limpia!"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Las pilas pueden ir a la basura normal.",
+          "answer": false,
+          "explain": "¡Nunca! Van a un lugar especial."
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué hacemos con las pilas gastadas?",
+          "options": [
+            {
+              "text": "Guardarlas en un frasco",
+              "icon": "battery"
+            },
+            {
+              "text": "Tirarlas al río",
+              "icon": "fish"
+            },
+            {
+              "text": "Enterrarlas",
+              "icon": "sprout"
+            }
+          ],
+          "answer": 0,
+          "explain": "Luego un adulto las lleva a reciclar."
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Darle a un adulto el celular viejo para reciclarlo",
+            "icon": "phone"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "left",
+          "explain": "¡Muy bien hecho!"
+        }
+      ]
+    },
+    {
+      "id": "suelo-k3",
+      "topic": "suelo",
+      "audience": "kid",
+      "title": "Reusar es divertido",
+      "icon": "bottle",
+      "habit": {
+        "text": "Reusar en vez de tirar",
+        "pesosMes": 0,
+        "kgMes": 1
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "¡A reusar!",
+          "text": "Antes de tirar algo, pregúntate: ¿puedo usarlo para otra cosa? Una botella puede ser maceta y una caja, ¡un castillo!",
+          "icon": "bottle"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué puedes hacer con una botella vieja?",
+          "options": [
+            {
+              "text": "Una maceta",
+              "icon": "plant"
+            },
+            {
+              "text": "Tirarla en la calle",
+              "icon": "trash"
+            },
+            {
+              "text": "Quemarla",
+              "icon": "fire"
+            }
+          ],
+          "answer": 0,
+          "explain": "¡Y le pones ojitos como a Brote!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Usar las dos caras de la hoja",
+            "icon": "paper"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "left",
+          "explain": "¡El doble de dibujos con el mismo árbol!"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Las pilas nunca van a la basura normal.",
+          "answer": true,
+          "explain": "Van a un lugar especial para que no ensucien la tierra."
+        },
+        {
+          "type": "choice",
+          "prompt": "La ropa que ya no te queda…",
+          "options": [
+            {
+              "text": "Se la regalamos a alguien",
+              "icon": "heart"
+            },
+            {
+              "text": "La tiramos",
+              "icon": "trash"
+            },
+            {
+              "text": "La escondemos",
+              "icon": "box"
+            }
+          ],
+          "answer": 0,
+          "explain": "¡Así alguien más la disfruta!"
+        }
+      ]
+    },
+    {
+      "id": "suelo-k6",
+      "topic": "suelo",
+      "audience": "kid",
+      "title": "Lonchera sin basura",
+      "icon": "bag",
+      "habit": {
+        "text": "Llevar agua en termo",
+        "pesosMes": 10,
+        "kgMes": 0.5
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "Una lonchera genial",
+          "text": "Podemos llevar el lunch en recipientes que se lavan, agua en termo y fruta entera. ¡Así casi no hacemos basura!",
+          "icon": "bag"
+        },
+        {
+          "type": "choice",
+          "prompt": "¿Qué lonchera hace menos basura?",
+          "options": [
+            {
+              "text": "Recipientes y termo",
+              "icon": "cup"
+            },
+            {
+              "text": "Todo en bolsitas desechables",
+              "icon": "bag"
+            },
+            {
+              "text": "Un jugo de cartón diario",
+              "icon": "box"
+            }
+          ],
+          "answer": 0,
+          "explain": "¡Lonchera de campeón!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Llevar agua en tu termo",
+            "icon": "cup"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "left",
+          "explain": "¡Cero botellas!"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Una manzana entera no necesita empaque.",
+          "answer": true,
+          "explain": "¡La naturaleza ya la empacó!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Usar un popote nuevo cada día",
+            "icon": "trash"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "right",
+          "explain": "Mejor sin popote o uno reusable."
+        }
+      ]
+    },
+    {
+      "id": "suelo-k7",
+      "topic": "suelo",
+      "audience": "kid",
+      "title": "Reto: guardián de la tierra",
+      "icon": "star",
+      "habit": {
+        "text": "Separar la basura toda la semana",
+        "pesosMes": 0,
+        "kgMes": 1
+      },
+      "exercises": [
+        {
+          "type": "info",
+          "title": "¡Reto final!",
+          "text": "Demuestra que eres un guardián de la tierra.",
+          "icon": "star"
+        },
+        {
+          "type": "sort",
+          "prompt": "Arrastra cada cosa a su bote",
+          "bins": [
+            "organico",
+            "reciclable",
+            "especial"
+          ],
+          "items": [
+            {
+              "text": "Cáscara",
+              "icon": "apple",
+              "bin": "organico"
+            },
+            {
+              "text": "Lata",
+              "icon": "can",
+              "bin": "reciclable"
+            },
+            {
+              "text": "Pila",
+              "icon": "battery",
+              "bin": "especial"
+            }
+          ],
+          "explain": "¡Separación perfecta!"
+        },
+        {
+          "type": "truefalse",
+          "prompt": "Reusar una caja para hacer un juguete ayuda al planeta.",
+          "answer": true,
+          "explain": "¡Y además es divertido!"
+        },
+        {
+          "type": "choice",
+          "prompt": "Terminaste tu fruta. ¿A dónde va la cáscara?",
+          "options": [
+            {
+              "text": "A la composta",
+              "icon": "worm"
+            },
+            {
+              "text": "Al bote de reciclables",
+              "icon": "recycle"
+            },
+            {
+              "text": "Al piso del parque",
+              "icon": "tree"
+            }
+          ],
+          "answer": 0,
+          "explain": "¡Las lombrices la convierten en tierra!"
+        },
+        {
+          "type": "swipe",
+          "prompt": "¿Ayuda o daña?",
+          "card": {
+            "text": "Tirar la botella al río",
+            "icon": "fish"
+          },
+          "left": "Ayuda",
+          "right": "Daña",
+          "answer": "right",
+          "explain": "Los peces no quieren basura en su casa."
+        }
+      ],
+      "checkpoint": true
+    }
+  ],
+  "adultQuiz": [
+    {
+      "id": "transporte",
+      "prompt": "¿Cómo te mueves casi siempre?",
+      "options": [
+        {
+          "id": "auto",
+          "text": "Auto",
+          "icon": "car"
+        },
+        {
+          "id": "camion",
+          "text": "Camión o metro",
+          "icon": "bus"
+        },
+        {
+          "id": "bici",
+          "text": "Bici",
+          "icon": "bike"
+        },
+        {
+          "id": "pie",
+          "text": "A pie",
+          "icon": "walk"
+        }
+      ]
+    },
+    {
+      "id": "personas",
+      "prompt": "¿Cuántas personas viven en casa?",
+      "options": [
+        {
+          "id": "2",
+          "text": "1 a 2",
+          "icon": "home"
+        },
+        {
+          "id": "4",
+          "text": "3 a 4",
+          "icon": "home"
+        },
+        {
+          "id": "6",
+          "text": "5 o más",
+          "icon": "home"
+        }
+      ]
+    },
+    {
+      "id": "luz",
+      "prompt": "¿Cuánto pagas de luz al bimestre?",
+      "options": [
+        {
+          "id": "300",
+          "text": "Menos de $300",
+          "icon": "bolt"
+        },
+        {
+          "id": "800",
+          "text": "$300 a $800",
+          "icon": "bolt"
+        },
+        {
+          "id": "1500",
+          "text": "$800 a $1,500",
+          "icon": "bolt"
+        },
+        {
+          "id": "2500",
+          "text": "Más de $1,500",
+          "icon": "bolt"
+        }
+      ]
+    },
+    {
+      "id": "ducha",
+      "prompt": "¿Cuánto dura tu ducha?",
+      "options": [
+        {
+          "id": "5",
+          "text": "Menos de 5 min",
+          "icon": "shower"
+        },
+        {
+          "id": "10",
+          "text": "5 a 10 min",
+          "icon": "shower"
+        },
+        {
+          "id": "15",
+          "text": "Más de 10 min",
+          "icon": "shower"
+        }
+      ]
+    },
+    {
+      "id": "basura",
+      "prompt": "¿Separan la basura en casa?",
+      "options": [
+        {
+          "id": "siempre",
+          "text": "Siempre",
+          "icon": "recycle"
+        },
+        {
+          "id": "aveces",
+          "text": "A veces",
+          "icon": "recycle"
+        },
+        {
+          "id": "nunca",
+          "text": "Todavía no",
+          "icon": "trash"
+        }
+      ]
+    },
+    {
+      "id": "sabes",
+      "prompt": "¿Qué genera más CO₂ en México?",
+      "knowledge": true,
+      "answer": "electricidad",
+      "explain": "Generar electricidad y el transporte son las fuentes más grandes. ¡Por eso empezamos por ahí!",
+      "options": [
+        {
+          "id": "electricidad",
+          "text": "Generar luz y mover autos",
+          "icon": "factory"
+        },
+        {
+          "id": "volcanes",
+          "text": "Los volcanes",
+          "icon": "fire"
+        },
+        {
+          "id": "arboles",
+          "text": "Los árboles",
+          "icon": "tree"
+        }
+      ]
+    }
+  ],
+  "kidQuiz": [
+    {
+      "id": "k1",
+      "prompt": "¿Qué ayuda al planeta?",
+      "knowledge": true,
+      "answer": "apagar",
+      "explain": "¡Apagar la luz es súper fácil y ayuda mucho!",
+      "options": [
+        {
+          "id": "apagar",
+          "text": "Apagar la luz",
+          "icon": "bulb"
+        },
+        {
+          "id": "tirar",
+          "text": "Tirar basura",
+          "icon": "trash"
+        }
+      ]
+    },
+    {
+      "id": "k2",
+      "prompt": "¿Dónde va la cáscara de plátano?",
+      "knowledge": true,
+      "answer": "organico",
+      "explain": "Va con los orgánicos: ¡se vuelve tierra!",
+      "options": [
+        {
+          "id": "organico",
+          "text": "Orgánicos",
+          "icon": "leaf"
+        },
+        {
+          "id": "reciclable",
+          "text": "Reciclables",
+          "icon": "recycle"
+        }
+      ]
+    },
+    {
+      "id": "k3",
+      "prompt": "¿Qué te gusta más?",
+      "options": [
+        {
+          "id": "energia",
+          "text": "La luz y el sol",
+          "icon": "sun"
+        },
+        {
+          "id": "agua",
+          "text": "El agua y los peces",
+          "icon": "fish"
+        },
+        {
+          "id": "aire",
+          "text": "El aire y las bicis",
+          "icon": "bike"
+        },
+        {
+          "id": "suelo",
+          "text": "Las plantas y la tierra",
+          "icon": "plant"
+        }
+      ]
+    }
+  ],
+  "missions": [
+    {
+      "id": "m-luz",
+      "text": "Apaga la luz al salir",
+      "icon": "bulb",
+      "topic": "energia",
+      "xp": 10
+    },
+    {
+      "id": "m-dientes",
+      "text": "Cierra la llave al cepillarte",
+      "icon": "faucet",
+      "topic": "agua",
+      "xp": 10
+    },
+    {
+      "id": "m-separa",
+      "text": "Ayuda a separar la basura",
+      "icon": "recycle",
+      "topic": "suelo",
+      "xp": 10
+    },
+    {
+      "id": "m-planta",
+      "text": "Riega una planta",
+      "icon": "plant",
+      "topic": "suelo",
+      "xp": 10
+    },
+    {
+      "id": "m-cargador",
+      "text": "Desconecta un cargador",
+      "icon": "plug",
+      "topic": "energia",
+      "xp": 10
+    },
+    {
+      "id": "m-camina",
+      "text": "Camina o ve en bici",
+      "icon": "bike",
+      "topic": "aire",
+      "xp": 10
+    },
+    {
+      "id": "m-bano",
+      "text": "Báñate en una canción",
+      "icon": "shower",
+      "topic": "agua",
+      "xp": 10
+    }
+  ],
+  "waste": [
+    {
+      "label": "Baterias",
+      "name": "Pilas o baterías",
+      "icon": "battery",
+      "bin": "especial",
+      "points": 10,
+      "tip": "Nunca a la basura: llévalas a un punto de acopio. Una sola pila puede contaminar miles de litros de agua.",
+      "kidTip": "¡Las pilas van a un lugar especial, nunca a la basura!",
+      "ideas": [
+        {
+          "title": "Junta en un frasco",
+          "icon": "box"
+        },
+        {
+          "title": "Usa recargables",
+          "icon": "bolt"
+        }
+      ]
+    },
+    {
+      "label": "Biologicos",
+      "name": "Residuo orgánico",
+      "icon": "apple",
+      "bin": "organico",
+      "points": 5,
+      "tip": "Restos de comida y plantas van al bote verde o a tu composta.",
+      "kidTip": "¡Esto se vuelve tierra para las plantas!",
+      "ideas": [
+        {
+          "title": "Composta",
+          "icon": "worm"
+        },
+        {
+          "title": "Abono para macetas",
+          "icon": "plant"
+        }
+      ]
+    },
+    {
+      "label": "Carton",
+      "name": "Cartón",
+      "icon": "box",
+      "bin": "reciclable",
+      "points": 5,
+      "tip": "Aplánalo y mantenlo seco. Si tiene grasa, separa la parte sucia.",
+      "kidTip": "¡Aplástalo y va a reciclables!",
+      "ideas": [
+        {
+          "title": "Organizador",
+          "icon": "box"
+        },
+        {
+          "title": "Casita para juguetes",
+          "icon": "home"
+        }
+      ]
+    },
+    {
+      "label": "Ropa",
+      "name": "Ropa",
+      "icon": "shirt",
+      "bin": "donar",
+      "points": 8,
+      "tip": "Si está en buen estado, dónala o intercámbiala. Si no, úsala como trapo o llévala a reciclaje textil.",
+      "kidTip": "¡Alguien más puede usarla! Regálala.",
+      "ideas": [
+        {
+          "title": "Trapos de limpieza",
+          "icon": "shirt"
+        },
+        {
+          "title": "Bolsa de tela",
+          "icon": "bag"
+        }
+      ]
+    },
+    {
+      "label": "Vidrio",
+      "name": "Vidrio",
+      "icon": "glass",
+      "bin": "reciclable",
+      "points": 5,
+      "tip": "Enjuágalo y entrégalo entero. El vidrio se recicla infinitas veces.",
+      "kidTip": "¡Con cuidado! Un adulto lo lleva a reciclar.",
+      "ideas": [
+        {
+          "title": "Frasco para semillas",
+          "icon": "seed"
+        },
+        {
+          "title": "Florero",
+          "icon": "plant"
+        }
+      ]
+    },
+    {
+      "label": "Metal",
+      "name": "Lata o metal",
+      "icon": "can",
+      "bin": "reciclable",
+      "points": 5,
+      "tip": "Enjuaga y aplasta las latas. El aluminio reciclado ahorra 95% de la energía.",
+      "kidTip": "¡Las latas se convierten en latas nuevas!",
+      "ideas": [
+        {
+          "title": "Portalápices",
+          "icon": "box"
+        },
+        {
+          "title": "Maceta pequeña",
+          "icon": "plant"
+        }
+      ]
+    },
+    {
+      "label": "Papel",
+      "name": "Papel",
+      "icon": "paper",
+      "bin": "reciclable",
+      "points": 5,
+      "tip": "Limpio y seco va a reciclables. Usa las dos caras antes de soltarlo.",
+      "kidTip": "¡Dibuja de los dos lados y luego a reciclar!",
+      "ideas": [
+        {
+          "title": "Libreta de notas",
+          "icon": "paper"
+        },
+        {
+          "title": "Papel para envolver",
+          "icon": "heart"
+        }
+      ]
+    },
+    {
+      "label": "Plastico",
+      "name": "Botella PET",
+      "icon": "bottle",
+      "bin": "reciclable",
+      "points": 5,
+      "tip": "Vacíala, aplástala y ponle la tapa. Va a reciclables.",
+      "kidTip": "¡Aplasta la botella y va a reciclables!",
+      "ideas": [
+        {
+          "title": "Maceta",
+          "icon": "plant"
+        },
+        {
+          "title": "Comedero de aves",
+          "icon": "seed"
+        }
+      ]
+    },
+    {
+      "label": "Zapatos",
+      "name": "Zapatos",
+      "icon": "shoe",
+      "bin": "donar",
+      "points": 8,
+      "tip": "Si aún sirven, dónalos o llévalos a reparar. Algunos centros reciclan calzado deportivo.",
+      "kidTip": "¡Otro niño puede usarlos! Regálalos.",
+      "ideas": [
+        {
+          "title": "Maceta divertida",
+          "icon": "plant"
+        },
+        {
+          "title": "Donar",
+          "icon": "heart"
+        }
+      ]
+    },
+    {
+      "label": "Basura",
+      "name": "No reciclable",
+      "icon": "trash",
+      "bin": "noreciclable",
+      "points": 3,
+      "tip": "Servilletas, envolturas sucias y unicel van al bote gris. Intenta evitarlos la próxima vez.",
+      "kidTip": "Esto va al bote gris. ¡Busquemos algo reusable la próxima!",
+      "ideas": [
+        {
+          "title": "Evítalo con reusables",
+          "icon": "bag"
+        }
+      ]
+    }
+  ],
+  "coupons": [
+    {
+      "id": "cafe10",
+      "title": "10% café",
+      "longTitle": "10% en bebidas",
+      "partner": "Café aliado",
+      "icon": "cup",
+      "validDays": 30
+    },
+    {
+      "id": "agua2x1",
+      "title": "2x1 agua",
+      "longTitle": "2x1 en recarga de garrafón",
+      "partner": "Purificadora aliada",
+      "icon": "drop",
+      "validDays": 30
+    },
+    {
+      "id": "vivero15",
+      "title": "15% vivero",
+      "longTitle": "15% en plantas y composteros",
+      "partner": "Vivero aliado",
+      "icon": "plant",
+      "validDays": 45
+    },
+    {
+      "id": "bici20",
+      "title": "$50 bici",
+      "longTitle": "$50 en servicio de bici",
+      "partner": "Taller de bicis aliado",
+      "icon": "bike",
+      "validDays": 30
+    }
+  ],
+  "events": [
+    {
+      "id": "ev-pilas",
+      "title": "Acopio de pilas",
+      "date": "2026-12-05",
+      "time": "10:00",
+      "place": "Explanada de la alcaldía",
+      "type": "acopio",
+      "description": "Trae tus pilas y aparatos pequeños. Habrá juegos para peques."
+    },
+    {
+      "id": "ev-limpieza",
+      "title": "Limpieza del parque",
+      "date": "2026-12-06",
+      "time": "09:00",
+      "place": "Parque central",
+      "type": "limpieza",
+      "description": "Guantes y bolsas incluidos. Ven en familia."
+    },
+    {
+      "id": "ev-composta",
+      "title": "Taller de composta",
+      "date": "2026-12-12",
+      "time": "11:00",
+      "place": "Huerto comunitario",
+      "type": "taller",
+      "description": "Aprende a hacer composta en casa con lo que ya tienes."
+    },
+    {
+      "id": "ev-reforesta",
+      "title": "Reforestación",
+      "date": "2026-12-13",
+      "time": "08:30",
+      "place": "Bosque urbano",
+      "type": "reforestacion",
+      "description": "Plantaremos 500 árboles. Lleva agua, gorra y bloqueador."
+    },
+    {
+      "id": "ev-reciclatron",
+      "title": "Reciclatrón",
+      "date": "2026-12-19",
+      "time": "10:00",
+      "place": "Estacionamiento del mercado",
+      "type": "acopio",
+      "description": "Entrega electrónicos viejos, cables y celulares."
+    }
+  ],
+  "tips": [
+    {
+      "id": "t-lavar",
+      "topic": "energia",
+      "trigger": "luz",
+      "title": "Lava y plancha antes de las 6 pm",
+      "detail": "En horas de mayor demanda la red usa plantas más contaminantes. Junta la ropa para una carga completa.",
+      "pesosMes": 45,
+      "kgMes": 6
+    },
+    {
+      "id": "t-standby",
+      "topic": "energia",
+      "trigger": "luz",
+      "title": "Apaga el multicontacto de la tele de noche",
+      "detail": "El consumo en espera de tele, módem y consola se nota en el recibo.",
+      "pesosMes": 40,
+      "kgMes": 4.5
+    },
+    {
+      "id": "t-refri",
+      "topic": "energia",
+      "trigger": "luz",
+      "title": "Separa el refri 10 cm de la pared",
+      "detail": "Así disipa mejor el calor y su motor trabaja menos.",
+      "pesosMes": 35,
+      "kgMes": 4
+    },
+    {
+      "id": "t-ducha",
+      "topic": "agua",
+      "trigger": "agua",
+      "title": "Duchas de 5 minutos con una canción",
+      "detail": "Ahorras agua y gas del boiler.",
+      "pesosMes": 45,
+      "kgMes": 5
+    },
+    {
+      "id": "t-fuga",
+      "topic": "agua",
+      "trigger": "agua",
+      "title": "Revisa fugas en el escusado",
+      "detail": "Unas gotas de colorante en el tanque te dicen si hay fuga.",
+      "pesosMes": 50,
+      "kgMes": 2
+    },
+    {
+      "id": "t-auto",
+      "topic": "aire",
+      "trigger": "auto",
+      "title": "Comparte auto dos días por semana",
+      "detail": "Pónganse de acuerdo con compañeros o vecinos.",
+      "pesosMes": 300,
+      "kgMes": 25
+    },
+    {
+      "id": "t-llantas",
+      "topic": "aire",
+      "trigger": "auto",
+      "title": "Revisa la presión de tus llantas cada mes",
+      "detail": "Llantas bien infladas gastan menos gasolina.",
+      "pesosMes": 60,
+      "kgMes": 5
+    },
+    {
+      "id": "t-composta",
+      "topic": "suelo",
+      "trigger": "basura",
+      "title": "Empieza una composta pequeña",
+      "detail": "Un bote con tapa y hojas secas es suficiente para empezar.",
+      "pesosMes": 0,
+      "kgMes": 15
+    },
+    {
+      "id": "t-termo",
+      "topic": "suelo",
+      "trigger": "basura",
+      "title": "Lleva termo y bolsa reutilizable",
+      "detail": "Menos desechables y menos gasto diario.",
+      "pesosMes": 120,
+      "kgMes": 4
+    }
+  ],
+  "factors": {
+    "kgPerKwh": 0.438,
+    "pesosPerKwh": 1.6,
+    "kgPerLiterWater": 0.0005,
+    "pesosPerM3Water": 25,
+    "kgPerPesoGasoline": 0.096,
+    "kgPerPesoGasLP": 0.14,
+    "kgPerTreeYear": 22,
+    "kgCarPerMonth": 115,
+    "kgBusPerMonth": 40
+  },
+  "co2": {
+    "what": "El dióxido de carbono (CO₂) es un gas invisible que sale al quemar gasolina, gas o carbón, incluida la energía con la que se produce la luz que llega a tu casa. Se acumula en el aire y atrapa el calor del sol, por eso el planeta se calienta.",
+    "kidWhat": "El CO₂ es como un humo invisible que sale cuando usamos gasolina, gas o mucha luz. Si se junta mucho, el planeta se calienta como si tuviera calentura.",
+    "footprint": "Tu huella de carbono son los kilos de CO₂ que generan al mes la luz, el transporte, el agua y la basura de tu casa. Bajarla también ahorra dinero.",
+    "sources": [
+      {
+        "icon": "bulb",
+        "label": "Luz",
+        "text": "0.44 kg por cada kWh (electricidad de la red de México)"
+      },
+      {
+        "icon": "car",
+        "label": "Gasolina",
+        "text": "2.3 kg por cada litro que quemas"
+      },
+      {
+        "icon": "fire",
+        "label": "Gas LP",
+        "text": "1.6 kg por cada litro"
+      },
+      {
+        "icon": "drop",
+        "label": "Agua",
+        "text": "La energía para bombearla, tratarla y calentarla"
+      },
+      {
+        "icon": "trash",
+        "label": "Basura",
+        "text": "El metano que sueltan los orgánicos en los rellenos"
+      }
+    ],
+    "kgPerKmCar": 0.19,
+    "litersPerKg": 500
+  }
+}

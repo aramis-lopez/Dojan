@@ -1,0 +1,459 @@
+import SwiftUI
+import PhotosUI
+
+private func categoryColors(_ key: String) -> (Color, Color) {
+    switch key {
+    case Receipt.luz: (PG.sunDark, PG.sunLight)
+    case Receipt.agua, Receipt.transporte: (PG.waterDark, PG.waterLight)
+    case Receipt.gas: (PG.coral, PG.coralLight)
+    default: (PG.soilDark, PG.soilLight)
+    }
+}
+
+/// Nivel de consumo (clasificación disponible también en la cuenta gratuita).
+private func consumptionLevel(_ r: Receipt) -> (String, Color) {
+    let (low, high): (Double, Double) = switch r.type {
+    case Receipt.luz: (45, 110)
+    case Receipt.agua: (4, 10)
+    case Receipt.gas: (30, 70)
+    default: (40, 120)
+    }
+    return r.kg < low ? ("Bajo", PG.leafDark) : r.kg < high ? ("Medio", PG.sunDark) : ("Alto", PG.coral)
+}
+
+struct ConsumptionScreen: View {
+    @Environment(AppModel.self) private var model
+    @State private var adding = false
+
+    var body: some View {
+        if let f = model.family {
+            let receipts = model.repo.receipts
+            let month = Day.month()
+            let fp = Footprint.forMonth(month, receipts: receipts, quiz: f.quiz, f: model.content.factors)
+            let prev = Footprint.forMonth(Day.month(-1), receipts: receipts, quiz: f.quiz, f: model.content.factors, estimateMissing: false)
+            let change: Int? = {
+                guard !prev.parts.isEmpty, fp.hasReal else { return nil }
+                let keys = Set(prev.parts.map(\.key))
+                let cur = fp.parts.filter { keys.contains($0.key) && !$0.estimated }.reduce(0) { $0 + $1.kg }
+                return prev.total > 0 && cur > 0 ? Int(((cur - prev.total) / prev.total * 100).rounded()) : nil
+            }()
+            VStack(spacing: 0) {
+                TopBar(onBack: { model.path.removeLast() }, title: "Tu casa este mes")
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 12) {
+                        VStack(spacing: 6) {
+                            Text("Tu huella de \(Day.monthName(month))").pgCaption()
+                            HStack(alignment: .lastTextBaseline, spacing: 4) {
+                                Text(Footprint.kg(fp.total)).pgTitle(52)
+                                Text("kg CO₂").pgBold(16, color: PG.inkSoft)
+                            }
+                            Group {
+                                if let change, change <= 0 { Pill(text: "\(change)% vs. \(Day.monthName(Day.month(-1)))", color: PG.leafDark, bg: PG.leafLight, icon: "arrow.down.right") }
+                                else if let change { Pill(text: "+\(change)% vs. \(Day.monthName(Day.month(-1))) · ¡vamos por menos!", color: PG.sunDark, bg: PG.sunLight, icon: "arrow.up.right") }
+                                else if !fp.hasReal { Pill(text: "Estimado con tu quiz", color: PG.inkSoft, bg: PG.grayLight) }
+                                else { Pill(text: "Primer mes registrado", color: PG.leafDark, bg: PG.leafLight, icon: "checkmark") }
+                            }
+                            Text("Equivale a lo que limpian \(Int(fp.trees.rounded())) árboles en un año 🌳").pgCaption().padding(.top, 4)
+                        }
+                        .frame(maxWidth: .infinity).padding(16)
+                        .background(RoundedRectangle(cornerRadius: 20).fill(.white))
+
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 10) {
+                                ForEach(fp.parts, id: \.key) { part in
+                                    let (fg, bg) = categoryColors(part.key)
+                                    VStack(spacing: 6) {
+                                        IconBubble(symbol: pgSymbol(part.icon), tint: fg, bg: bg, size: 40, iconSize: 20)
+                                        Text("\(Footprint.kg(part.kg)) kg").font(PGFont.semi(17)).foregroundStyle(PG.ink)
+                                        Text(part.label + (part.estimated ? " · est." : "")).pgCaption()
+                                    }
+                                    .frame(width: 104).padding(.vertical, 16)
+                                    .background(RoundedRectangle(cornerRadius: 20).fill(.white))
+                                }
+                            }
+                        }
+                        if f.premium {
+                            Button { model.path.append(.week) } label: {
+                                HStack(spacing: 10) {
+                                    Image(systemName: "crown.fill").foregroundStyle(PG.sunDark)
+                                    VStack(alignment: .leading) { Text("Tu semana Premium").font(PGFont.semi(17)).foregroundStyle(PG.ink); Text("Medidores en vivo y análisis de Brote").pgCaption() }
+                                    Spacer()
+                                    Image(systemName: "chevron.right").foregroundStyle(PG.sunDark)
+                                }
+                                .padding(16).background(RoundedRectangle(cornerRadius: 20).fill(PG.sunLight))
+                            }
+                            .buttonStyle(PressableStyle())
+                        }
+                        if !receipts.isEmpty {
+                            Text("Tus recibos").pgTitle(20).padding(.top, 4)
+                            ForEach(receipts.prefix(12)) { r in
+                                let (fg, bg) = categoryColors(r.type)
+                                let (level, lc) = consumptionLevel(r)
+                                HStack(spacing: 10) {
+                                    IconBubble(symbol: pgSymbol(Receipt.icon(r.type)), tint: fg, bg: bg, size: 38, iconSize: 18)
+                                    VStack(alignment: .leading) {
+                                        Text("\(Receipt.label(r.type)) · \(Day.monthName(r.month))\(r.bimonthly ? " (bimestral)" : "")").pgBold(14)
+                                        Text("\(Footprint.pesos(r.amount)) · \(Footprint.kg(r.kg)) kg CO₂").pgCaption()
+                                    }
+                                    Spacer()
+                                    Text(level).pgCaption(13, color: lc)
+                                    Button { model.deleteReceipt(r) } label: { Image(systemName: "trash").foregroundStyle(PG.muted) }.accessibilityLabel("Borrar")
+                                }
+                                .padding(12).background(RoundedRectangle(cornerRadius: 16).fill(.white))
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                }
+                VStack(spacing: 12) {
+                    GameButton("Subir mi recibo") { adding = true }
+                    if !f.premium {
+                        Button { model.path.append(.premium) } label: {
+                            Label("Con Premium te decimos cómo ahorrar", systemImage: "lock.fill").font(PGFont.caption()).foregroundStyle(PG.sunDark)
+                        }
+                    }
+                }
+                .padding(20)
+            }
+            .background(PG.background)
+            .sheet(isPresented: $adding) { AddReceiptSheet(premium: f.premium) { adding = false; model.path.append(.premium) } }
+        }
+    }
+}
+
+private struct AddReceiptSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let premium: Bool
+    let onPremium: () -> Void
+    @State private var type = Receipt.luz
+    @State private var amount = ""
+    @State private var quantity = ""
+    @State private var bimonthly = true
+    @State private var prevMonth = false
+    @State private var reading = false
+    @State private var fromAi = false
+    @State private var photo: PhotosPickerItem?
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Nuevo recibo").pgTitle(22)
+                // Lectura con IA (Premium)
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 10) {
+                        Image(systemName: premium ? "sparkles" : "lock.fill").foregroundStyle(premium ? PG.airDark : PG.sunDark)
+                        VStack(alignment: .leading) {
+                            Text("Brote lee tu recibo").font(PGFont.semi(17)).foregroundStyle(PG.ink)
+                            Text(premium ? "Elige una foto y llenamos todo por ti" : "Disponible con Premium").pgCaption()
+                        }
+                        Spacer()
+                        if reading { ProgressView().tint(PG.airDark) }
+                    }
+                    if premium && !reading {
+                        PhotosPicker(selection: $photo, matching: .images) {
+                            Label("Elegir foto del recibo", systemImage: "photo").font(PGFont.caption()).foregroundStyle(PG.airDark)
+                                .padding(.horizontal, 12).padding(.vertical, 8).background(Capsule().fill(.white))
+                        }
+                    }
+                }
+                .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 20).fill(premium ? PG.airLight : .white))
+                .onTapGesture { if !premium { dismiss(); onPremium() } }
+
+                Text("¿De qué es?").pgCaption()
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(Receipt.types, id: \.self) { t in
+                            let sel = t == type
+                            let (fg, bg) = categoryColors(t)
+                            Button { type = t; bimonthly = t == Receipt.luz || t == Receipt.agua } label: {
+                                Label(Receipt.label(t), systemImage: pgSymbol(Receipt.icon(t))).font(PGFont.bold(14)).foregroundStyle(sel ? fg : PG.inkSoft)
+                                    .padding(.horizontal, 14).padding(.vertical, 10)
+                                    .background(RoundedRectangle(cornerRadius: 14).fill(sel ? bg : .white))
+                            }
+                        }
+                    }
+                }
+                PGTextField(placeholder: type == Receipt.transporte ? "¿Cuánto gastaste en gasolina? ($)" : "Total a pagar ($)", text: $amount, keyboard: .decimalPad)
+                PGTextField(placeholder: "Consumo en \(Receipt.unit(type)) (opcional)", text: $quantity, keyboard: .decimalPad)
+                Toggle("Es bimestral", isOn: $bimonthly).font(PGFont.body()).foregroundStyle(PG.ink).tint(PG.leaf)
+                HStack(spacing: 8) {
+                    ForEach([false, true], id: \.self) { prev in
+                        let sel = prevMonth == prev
+                        Button { prevMonth = prev } label: {
+                            Text(Day.monthName(Day.month(prev ? -1 : 0)).capitalized).font(PGFont.bold(14)).foregroundStyle(sel ? PG.leafDark : PG.inkSoft)
+                                .padding(.horizontal, 14).padding(.vertical, 8)
+                                .background(RoundedRectangle(cornerRadius: 12).fill(sel ? PG.leafLight : .white))
+                        }
+                    }
+                }
+                GameButton("Guardar", enabled: (Double(amount) ?? 0) > 0 || (Double(quantity) ?? 0) > 0) {
+                    let r = Receipt(type: type, month: Day.month(prevMonth ? -1 : 0), amount: Double(amount) ?? 0, quantity: Double(quantity) ?? 0, bimonthly: bimonthly, fromAi: fromAi)
+                    model.addReceipt(r)
+                    model.show("Guardado: \(Footprint.kg(Footprint.receiptKg(r, model.content.factors))) kg de CO₂ al mes")
+                    dismiss()
+                }
+                .padding(.top, 4)
+                GameButton("Cancelar", style: .secondary) { dismiss() }
+            }
+            .padding(20)
+        }
+        .background(PG.background)
+        .onChange(of: photo) { _, item in
+            guard let item else { return }
+            reading = true
+            Task {
+                defer { reading = false; photo = nil }
+                guard let data = try? await item.loadTransferable(type: Data.self), let img = UIImage(data: data),
+                      let r = await model.readReceiptWithAi(img) else { model.show("No pude leer el recibo. Escríbelo a mano 🙂"); return }
+                type = Receipt.types.contains(r.type) ? r.type : Receipt.luz
+                if r.amount > 0 { amount = "\(Int(r.amount.rounded()))" }
+                if r.quantity > 0 { quantity = "\(Int(r.quantity.rounded()))" }
+                bimonthly = r.bimonthly
+                if let m = r.month { prevMonth = m == Day.month(-1) }
+                fromAi = true
+                model.show("¡Listo! Revisa que los datos estén bien")
+            }
+        }
+    }
+}
+
+/// Plan Premium ($99/mes). En la demo se activa sin cobro.
+struct PremiumScreen: View {
+    @Environment(AppModel.self) private var model
+    @State private var confirm = false
+
+    var body: some View {
+        let premium = model.family?.premium == true
+        VStack(spacing: 0) {
+            HStack { Spacer(); Button { model.path.removeLast() } label: { Image(systemName: "xmark").font(.system(size: 24, weight: .semibold)).foregroundStyle(PG.muted) }.accessibilityLabel("Cerrar") }
+            ScrollView {
+                VStack(spacing: 12) {
+                    Brote(size: 150, mood: premium ? .cheer : .happy, crown: true)
+                    Text(premium ? "¡Ya eres Premium!" : "Ahorra más con Premium").pgTitle(30).multilineTextAlignment(.center)
+                    VStack(spacing: 16) {
+                        Benefit(symbol: "sparkles", title: "Brote analiza tu rutina", text: "Lee tus recibos y te dice cómo ahorrar cada mes")
+                        Benefit(symbol: "sensor.fill", title: "Medidores de agua y luz", text: "Te enviamos 2 sensores para ver tu consumo en vivo")
+                        Benefit(symbol: "chart.bar.fill", title: "Tu semana en gráficas", text: "Detecta días raros y fugas antes de que lleguen al recibo")
+                        Benefit(symbol: "ticket.fill", title: "Descuentos en tiendas cercanas", text: "Canjea tus estrellas por cupones de comercios aliados")
+                    }
+                    .padding(.top, 16)
+                }
+            }
+            if premium {
+                GameButton("Ver mi semana", style: .premium) { model.path.removeLast(); model.path.append(.week) }
+            } else {
+                HStack(alignment: .lastTextBaseline, spacing: 4) { Text("$99").pgTitle(26); Text("/ al mes").pgBody(16, color: PG.inkSoft) }.padding(.bottom, 12)
+                GameButton("Quiero Premium", style: .premium) { confirm = true }
+                Button("Ahora no, gracias") { model.path.removeLast() }.font(PGFont.bold()).foregroundStyle(PG.inkSoft).padding(14)
+            }
+        }
+        .padding(20)
+        .background(PG.sunLight)
+        .alert("Activar Premium", isPresented: $confirm) {
+            Button("Activar") {
+                model.activatePremium()
+                model.show("¡Bienvenido a Premium! 👑")
+                model.path.removeLast(); model.path.append(.week)
+            }
+            Button("Cancelar", role: .cancel) {}
+        } message: { Text("Esta es una demostración: activaremos Premium sin ningún cargo para que pruebes todo.") }
+    }
+}
+
+private struct Benefit: View {
+    let symbol: String, title: String, text: String
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: symbol).foregroundStyle(PG.sunDark).frame(width: 48, height: 48).background(Circle().fill(.white))
+            VStack(alignment: .leading, spacing: 2) { Text(title).font(PGFont.semi(17)).foregroundStyle(PG.ink); Text(text).pgCaption() }
+            Spacer()
+        }
+    }
+}
+
+/// "Tu semana" Premium: medidores IoT en vivo, gráfica con días atípicos y recomendaciones con doble resultado.
+struct WeekScreen: View {
+    @Environment(AppModel.self) private var model
+    @State private var showWater = false
+    @State private var analysis: AiAnalysis?
+    @State private var analyzing = false
+
+    var body: some View {
+        if let f = model.family {
+            let sensors = model.repo.sensors
+            TimelineView(.periodic(from: .now, by: 5)) { _ in
+                let live = sensors.live
+                let days = lastSevenDays(sensors)
+                VStack(spacing: 0) {
+                    TopBar(onBack: { model.path.removeLast() }, title: "Tu semana") { Pill(text: "Premium", color: PG.ink, bg: PG.sun, icon: "crown.fill") }
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 12) {
+                            if !sensors.connected {
+                                ConnectCard(code: f.deviceCode, requested: f.sensorsRequested) { model.requestSensors(); model.show("¡Listo! Tus medidores van en camino 📦") }
+                            } else {
+                                HStack(spacing: 8) {
+                                    Circle().fill(live ? PG.leaf : PG.muted).frame(width: 10, height: 10)
+                                    Text(live ? "Tus medidores funcionan bien · en vivo" : "Esperando datos de tus medidores…").pgBold(14)
+                                }
+                            }
+                            HStack(spacing: 12) {
+                                MeterCard(symbol: "drop.fill", color: PG.waterDark, value: "\(Int(sensors.waterTodayL))", label: "Litros de agua hoy",
+                                          live: live && sensors.flowLpm > 0.1 ? "Corriendo \(String(format: "%.1f", sensors.flowLpm)) L/min" : nil)
+                                MeterCard(symbol: "lightbulb.fill", color: PG.sunDark, value: String(format: "%.1f", sensors.powerTodayKwh), label: "kWh de luz hoy",
+                                          live: live && sensors.watts > 1 ? "Usando \(Int(sensors.watts)) W" : nil)
+                            }
+                            chartCard(days)
+                            if analyzing {
+                                PGCard {
+                                    HStack { Brote(size: 64, mood: .think); VStack(alignment: .leading, spacing: 6) { Text("Brote está revisando tu rutina…").pgBold(); TypingDots(color: PG.leaf) } }
+                                }
+                            } else if let analysis {
+                                PGCard(color: PG.airLight) { HStack(alignment: .top) { Brote(size: 60, mood: .talk); Text(analysis.summary).pgBody(15) } }
+                                ForEach(analysis.tips, id: \.self) { TipCard(tip: $0) }
+                            } else {
+                                ForEach(defaultTips(f), id: \.self) { TipCard(tip: $0) }
+                            }
+                            Text("Las recomendaciones son opcionales: adáptalas a tu rutina como mejor te funcione.")
+                                .pgCaption(13, color: PG.muted).multilineTextAlignment(.center).frame(maxWidth: .infinity)
+                        }
+                        .padding(.horizontal, 20)
+                    }
+                    GameButton(analysis == nil ? "Analizar mi mes con Brote" : "Analizar de nuevo", style: .premium, enabled: !analyzing, icon: "sparkles") {
+                        analyzing = true
+                        Task {
+                            analysis = await model.analyzeMonth()
+                            analyzing = false
+                            if analysis == nil { model.show("Brote no pudo conectarse. Te dejamos consejos generales 🌱") }
+                        }
+                    }
+                    .padding(20)
+                }
+                .background(PG.background)
+            }
+        }
+    }
+
+    @ViewBuilder private func chartCard(_ days: [DayReading]) -> some View {
+        let values = days.map { showWater ? $0.liters : $0.kwh }
+        let nonZero = values.filter { $0 > 0 }
+        let avg = nonZero.isEmpty ? 0 : nonZero.reduce(0, +) / Double(nonZero.count)
+        let peak = values.indices.max { values[$0] < values[$1] } ?? -1
+        let anomaly = peak >= 0 && avg > 0 && values[peak] > avg * 1.25
+        PGCard {
+            HStack {
+                Text(showWater ? "Agua que usaste cada día" : "Luz que usaste cada día").font(PGFont.semi(17)).foregroundStyle(PG.ink)
+                Spacer()
+                HStack(spacing: 0) {
+                    ForEach([false, true], id: \.self) { w in
+                        Button { withAnimation { showWater = w } } label: {
+                            Text(w ? "Agua" : "Luz").pgCaption(13, color: showWater == w ? .white : PG.inkSoft)
+                                .padding(.horizontal, 12).padding(.vertical, 6)
+                                .background(Capsule().fill(showWater == w ? (w ? PG.water : PG.sunDark) : .clear))
+                        }
+                    }
+                }
+                .padding(3).background(Capsule().fill(PG.background))
+            }
+            let maxV = max(values.max() ?? 0, 0.001)
+            HStack(alignment: .bottom) {
+                ForEach(Array(days.enumerated()), id: \.offset) { i, d in
+                    VStack(spacing: 6) {
+                        Spacer(minLength: 0)
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(i == peak && anomaly ? PG.coral : (i == days.count - 1 ? (showWater ? PG.water : PG.sun) : (showWater ? PG.water : PG.sun).opacity(0.35)))
+                            .frame(width: 26, height: max(6, 120 * values[i] / maxV))
+                        Text(dayLetter(d.day)).pgCaption(12)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .frame(height: 150).padding(.top, 14)
+            .animation(.easeOut(duration: 0.6), value: showWater)
+            Group {
+                if anomaly { Pill(text: "El \(weekday(days[peak].day)) usaste más \(showWater ? "agua" : "luz") de lo normal", color: PG.coral, bg: PG.coralLight) }
+                else if nonZero.isEmpty { Text("Aquí verás tu consumo cuando conectes los medidores.").pgCaption() }
+                else { Pill(text: "¡Semana pareja! Sin días raros", color: PG.leafDark, bg: PG.leafLight) }
+            }
+            .padding(.top, 10)
+        }
+    }
+
+    private func lastSevenDays(_ s: SensorState) -> [DayReading] {
+        let byDay = Dictionary(s.history.map { ($0.day, $0) }, uniquingKeysWith: { a, _ in a })
+        return (0..<7).reversed().map { back in
+            let d = Day.string(Day.offset(-back))
+            if back == 0 && s.connected { return DayReading(day: d, kwh: s.powerTodayKwh, liters: s.waterTodayL) }
+            return byDay[d] ?? DayReading(day: d, kwh: 0, liters: 0)
+        }
+    }
+
+    private func dayLetter(_ iso: String) -> String {
+        guard let d = Day.date(iso) else { return "" }
+        return ["D", "L", "M", "M", "J", "V", "S"][Calendar.current.component(.weekday, from: d) - 1]
+    }
+    private func weekday(_ iso: String) -> String {
+        guard let d = Day.date(iso) else { return "" }
+        let f = DateFormatter(); f.locale = Locale(identifier: "es_MX"); f.dateFormat = "EEEE"; return f.string(from: d)
+    }
+
+    private func defaultTips(_ f: Family) -> [AiTip] {
+        let fp = Footprint.forMonth(Day.month(), receipts: model.repo.receipts, quiz: f.quiz, f: model.content.factors)
+        let triggers = fp.parts.sorted { $0.kg > $1.kg }.map { p -> String in
+            switch p.key { case Receipt.luz: "luz"; case Receipt.agua: "agua"; case Receipt.transporte: "auto"; default: "basura" }
+        }
+        var seen = Set<String>()
+        return triggers.flatMap { t in model.content.tips.filter { $0.trigger == t } }.filter { seen.insert($0.id).inserted }.prefix(3)
+            .map { AiTip(title: $0.title, detail: $0.detail, pesosMes: $0.pesosMes, kgMes: $0.kgMes) }
+    }
+}
+
+private struct TipCard: View {
+    let tip: AiTip
+    var body: some View {
+        PGCard {
+            Text("Consejo: \(tip.title)").font(PGFont.semi(17)).foregroundStyle(PG.ink)
+            if !tip.detail.isEmpty { Text(tip.detail).pgCaption().padding(.top, 4) }
+            HStack(spacing: 8) {
+                if tip.pesosMes > 0 { Pill(text: "Ahorras $\(tip.pesosMes)/mes", color: PG.leafDark, bg: PG.leafLight, icon: "dollarsign") }
+                if tip.kgMes > 0 { Pill(text: "Evitas \(Footprint.kg(tip.kgMes)) kg CO₂", color: PG.waterDark, bg: PG.waterLight, icon: "cloud.fill") }
+            }
+            .padding(.top, 10)
+        }
+    }
+}
+
+private struct MeterCard: View {
+    let symbol: String, color: Color, value: String, label: String
+    let live: String?
+    var body: some View {
+        PGCard {
+            Image(systemName: symbol).font(.system(size: 22)).foregroundStyle(color)
+            Text(value).pgTitle(28).padding(.top, 6)
+            Text(label).pgCaption()
+            if let live { Text(live).pgCaption(12, color: color).padding(.top, 4) }
+        }
+    }
+}
+
+private struct ConnectCard: View {
+    let code: String
+    let requested: Bool
+    let onRequest: () -> Void
+    var body: some View {
+        PGCard {
+            HStack(spacing: 12) {
+                IconBubble(symbol: "shippingbox.fill", tint: PG.waterDark, bg: PG.waterLight)
+                VStack(alignment: .leading) {
+                    Text(requested ? "Tus medidores van en camino" : "Pide tus medidores").font(PGFont.semi(17)).foregroundStyle(PG.ink)
+                    Text(requested ? "Mientras llegan, conéctate al simulador" : "Incluidos en tu plan Premium").pgCaption()
+                }
+            }
+            Text("Código de tu casa").pgCaption().padding(.top, 14)
+            Text(code.isEmpty ? "------" : code).font(PGFont.title(34)).tracking(6).foregroundStyle(PG.waterDark)
+            Text("Escríbelo en el simulador web de PlanetGo para ver tu consumo en vivo.").pgCaption()
+            if !requested { GameButton("Pedir mis medidores", style: .water, action: onRequest).padding(.top, 12) }
+        }
+    }
+}

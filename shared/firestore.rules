@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// Reglas de Firestore para PlanetGo.
+// Publícalas en: Consola de Firebase → Firestore Database → Reglas.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Cada familia es privada: solo la cuenta de Google que la creó puede leerla o escribirla.
+    match /families/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      match /receipts/{receiptId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
+    // Medidores IoT: el simulador web (sin sesión) escribe con el código de 6 caracteres de la casa.
+    // El código funciona como "llave" de demostración; con sensores reales se usaría autenticación de dispositivo.
+    match /devices/{code} {
+      allow read: if code.size() == 6;
+      allow create, update: if code.size() == 6
+        && request.resource.data.keys().hasOnly(['familyId', 'createdAt', 'water', 'power', 'history', 'updatedAt']);
+      allow delete: if request.auth != null && resource.data.familyId == request.auth.uid;
+    }
+
+    // Eventos públicos (los publica el equipo desde la consola).
+    match /events/{eventId} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}

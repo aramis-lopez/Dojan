@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- La UI usa Compose; este tema solo cubre la ventana (splash/status bar). -->
-    <style name="Theme.Dojan" parent="android:Theme.Material.Light.NoActionBar" />
-</resources>
